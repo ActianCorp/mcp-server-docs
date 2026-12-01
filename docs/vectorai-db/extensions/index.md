@@ -180,9 +180,6 @@ The `write_confirmation` setting does not silence the extension's prompt. If you
 
 <div class="grid cards" markdown>
 
-- :material-file-code: **[Examples](examples.md)**  
-  Five runnable extensions written for the SQL plugins. Use them as templates for `register()`, tools, resources, and the approval prompt.
-
 - :material-book-open-variant: **[API reference](api-reference.md)**  
   Every function, signature, and return shape.
 
