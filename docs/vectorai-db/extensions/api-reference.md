@@ -23,7 +23,7 @@ Call these functions from the extension module.
 
 | Symbol | Signature | Returns |
 |--------|-----------|---------|
-| `get_current_user` | `get_current_user() -> str \| None` | The authenticated username, or `None` when OAuth or impersonation is off. Treat `None` as unknown, not as an authorization decision. |
+| `get_current_user` | `get_current_user() -> str \| None` | The caller's name as the server resolved it, or `None` when OAuth is off or `user_impersonation` is `false`. On a VectorAI DB server the flag only decides whether the name is resolved; the engine never sees it. Treat `None` as unknown, not as an authorization decision. |
 | `get_current_scopes` | `get_current_scopes() -> frozenset[str]` | The scopes on the current request's access token, as exact strings. Empty unless OAuth is enabled and the server is in read-write mode. |
 | `has_scope` | `has_scope(scope: str) -> bool` | `True` if the current token carries `scope`, matched exactly. Same availability as `get_current_scopes()`. Nothing checks `mcp:write` for an extension automatically on a VectorAI DB server, so call it before a write. See [Write Scope Enforcement](index.md#write-scope-enforcement). |
 | `request_write_confirmation` | `await request_write_confirmation(description: str, details: dict \| None = None, timeout: int = 60) -> bool` | `True` only on explicit approval. A decline, cancel, timeout, or missing context returns `False`. `description` and `details` are shown to the user. |
