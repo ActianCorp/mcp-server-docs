@@ -224,6 +224,13 @@ docker run -p 8000:8000 \
   actian/vectorai-mcp-server:1.2.0
 ```
 
+If `conf.json` uses the embedding sidecar (`embedding.base_url` set to `http://embedding:80/v1`), deploy with the compose file from [Start Server](../index.md#start-the-server) instead. A container started on its own cannot resolve the sidecar's name. The compose file mounts the certificate and key from `SSL_CERTFILE` and `SSL_KEYFILE` to the same container paths, and `MCP_SERVER_BIND_ADDRESS=0.0.0.0` publishes the port to the network as `-p 8000:8000` does above:
+
+```bash
+CONF_FILE=./conf.json SSL_CERTFILE=/path/to/server.crt SSL_KEYFILE=/path/to/server.key \
+MCP_SERVER_BIND_ADDRESS=0.0.0.0 docker compose --profile embedding up -d
+```
+
 Reference the container paths in `conf.json`:
 ```json
 {

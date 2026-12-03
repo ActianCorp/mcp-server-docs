@@ -6,14 +6,14 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Every function, signature, and return shape available to an Actian MCP Server extension.">
+        <meta name="description" content="The extension API functions that apply on a VectorAI DB server, with signatures and return values.">
       
       
       
         <link rel="canonical" href="https://docs.actian.com/mcp-server/1.2/vectorai-db/extensions/api-reference.html">
       
       
-        <link rel="prev" href="examples.html">
+        <link rel="prev" href="index.html">
       
       
         <link rel="next" href="../tools/index.html">
@@ -3472,8 +3472,6 @@
       
         
       
-        
-      
     
     
     
@@ -3521,34 +3519,6 @@
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
             
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="examples.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Examples
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
               
             
               
@@ -3642,32 +3612,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#databaseaccess" class="md-nav__link">
+  <a href="#sql-facade" class="md-nav__link">
     <span class="md-ellipsis">
       
-        DatabaseAccess
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#transaction" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Transaction
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#result-dictionary" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Result Dictionary
+        SQL Facade
       
     </span>
   </a>
@@ -3833,32 +3781,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#databaseaccess" class="md-nav__link">
+  <a href="#sql-facade" class="md-nav__link">
     <span class="md-ellipsis">
       
-        DatabaseAccess
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#transaction" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Transaction
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#result-dictionary" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Result Dictionary
+        SQL Facade
       
     </span>
   </a>
@@ -3958,11 +3884,7 @@
 
 
 <h1 id="api-reference">API Reference<a class="headerlink" href="#api-reference" title="Permanent link">&para;</a></h1>
-<p>Everything an extension needs is importable from <code>actian_mcp_server.extension_api</code>. The public functions are <code>get_current_user</code>, <code>get_current_scopes</code>, <code>has_scope</code>, <code>get_database</code>, and <code>request_write_confirmation</code>. The database and transaction objects come from <code>get_database()</code>. You do not import them.</p>
-<div class="admonition note">
-<p class="admonition-title">Not on VectorAI DB</p>
-<p><code>get_database()</code>, <code>DatabaseAccess</code>, and <code>Transaction</code> run SQL and do not work on a VectorAI DB server: <code>query()</code> returns an error and <code>transaction()</code> raises. See <a href="index.html#reaching-the-engine">Reaching the Engine</a>. The other functions work as described.</p>
-</div>
+<p>Everything an extension needs is importable from <code>actian_mcp_server.extension_api</code>. On a VectorAI DB server the functions to use are <code>get_current_user</code>, <code>get_current_scopes</code>, <code>has_scope</code>, and <code>request_write_confirmation</code>. The module also exports <code>get_database()</code>, the SQL facade of the SQL plugins. It has no engine behind it here, see <a href="#sql-facade">SQL Facade</a>.</p>
 <h2 id="module-entry-points">Module Entry Points<a class="headerlink" href="#module-entry-points" title="Permanent link">&para;</a></h2>
 <p>Define these symbols in the extension module. For more information, see <a href="index.html#writing-the-module">Writing the Module</a>.</p>
 <table>
@@ -4005,7 +3927,7 @@
 <tr>
 <td><code>get_current_user</code></td>
 <td><code>get_current_user() -&gt; str \| None</code></td>
-<td>The authenticated username, or <code>None</code> when OAuth or impersonation is off. Treat <code>None</code> as unknown, not as an authorization decision.</td>
+<td>The caller's name as the server resolved it, or <code>None</code> when OAuth is off or <code>user_impersonation</code> is <code>false</code>. On a VectorAI DB server the flag only decides whether the name is resolved; the engine never sees it. Treat <code>None</code> as unknown, not as an authorization decision.</td>
 </tr>
 <tr>
 <td><code>get_current_scopes</code></td>
@@ -4015,12 +3937,7 @@
 <tr>
 <td><code>has_scope</code></td>
 <td><code>has_scope(scope: str) -&gt; bool</code></td>
-<td><code>True</code> if the current token carries <code>scope</code>, matched exactly. Same availability as <code>get_current_scopes()</code>. Use it for custom checks. The <code>mcp:write</code> gate is enforced automatically.</td>
-</tr>
-<tr>
-<td><code>get_database</code></td>
-<td><code>get_database() -&gt; DatabaseAccess</code></td>
-<td>The database facade.</td>
+<td><code>True</code> if the current token carries <code>scope</code>, matched exactly. Same availability as <code>get_current_scopes()</code>. Nothing checks <code>mcp:write</code> for an extension automatically on a VectorAI DB server, so call it before a write. See <a href="index.html#write-scope-enforcement">Write Scope Enforcement</a>.</td>
 </tr>
 <tr>
 <td><code>request_write_confirmation</code></td>
@@ -4029,93 +3946,8 @@
 </tr>
 </tbody>
 </table>
-<h2 id="databaseaccess">DatabaseAccess<a class="headerlink" href="#databaseaccess" title="Permanent link">&para;</a></h2>
-<p>The <code>get_database()</code> function returns this object.</p>
-<table>
-<thead>
-<tr>
-<th>Method</th>
-<th>Signature</th>
-<th>Behavior</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>query</code></td>
-<td><code>await db.query(sql: str, params=None) -&gt; dict</code></td>
-<td>Runs one <code>SELECT</code>. Non-<code>SELECT</code> statements are refused. Returns a result dictionary. Works in read-only mode.</td>
-</tr>
-<tr>
-<td><code>transaction</code></td>
-<td><code>db.transaction(timeout: int = 300) -&gt; Transaction</code></td>
-<td>Returns a transaction that has not started yet. This is the only way to write. <code>timeout</code> is the stale-transaction watchdog in seconds. Requires read-write mode.</td>
-</tr>
-</tbody>
-</table>
-<p>There is no <code>db.write()</code>. Every write goes through a transaction. Bind <code>params</code> as a list against <code>?</code> placeholders, and always parameterize user input.</p>
-<h2 id="transaction">Transaction<a class="headerlink" href="#transaction" title="Permanent link">&para;</a></h2>
-<p>The <code>db.transaction()</code> method returns this object.</p>
-<table>
-<thead>
-<tr>
-<th>Member</th>
-<th>Signature</th>
-<th>Behavior</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Context manager</td>
-<td><code>async with db.transaction() as tx:</code></td>
-<td>Commits on a clean exit, rolls back on an exception, and always releases the connection.</td>
-</tr>
-<tr>
-<td><code>begin</code></td>
-<td><code>await tx.begin() -&gt; Transaction</code></td>
-<td>Starts the transaction explicitly. The context manager calls this automatically. Raises if the server is not in read-write mode, if the caller's token lacks <code>mcp:write</code>, or if the authenticated user cannot be resolved when impersonation is required.</td>
-</tr>
-<tr>
-<td><code>query</code></td>
-<td><code>await tx.query(sql, params=None) -&gt; dict</code></td>
-<td>A <code>SELECT</code> on the pinned connection. Sees the transaction's own uncommitted writes. Raises on failure.</td>
-</tr>
-<tr>
-<td><code>write</code></td>
-<td><code>await tx.write(sql, params=None) -&gt; dict</code></td>
-<td>Data Manipulation Language (DML) on the pinned connection. Raises on failure, aborting the transaction.</td>
-</tr>
-<tr>
-<td><code>commit</code></td>
-<td><code>await tx.commit() -&gt; dict</code></td>
-<td>Commits and releases. Raises if the commit fails or the transaction already finished.</td>
-</tr>
-<tr>
-<td><code>rollback</code></td>
-<td><code>await tx.rollback() -&gt; dict</code></td>
-<td>Rolls back and releases.</td>
-</tr>
-</tbody>
-</table>
-<div class="admonition note">
-<p class="admonition-title">Failures behave differently inside a transaction</p>
-<p><code>db.query()</code> returns <code>{"success": false, ...}</code> on failure, while a transaction's <code>query()</code> and <code>write()</code> raise. That is what makes a failed statement abort the whole transaction.</p>
-</div>
-<h2 id="result-dictionary">Result Dictionary<a class="headerlink" href="#result-dictionary" title="Permanent link">&para;</a></h2>
-<p><code>db.query()</code> and a successful <code>tx.query()</code> or <code>tx.write()</code> return:</p>
-<div class="language-python highlight"><pre><span></span><code><span class="p">{</span>
-    <span class="s2">"success"</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>
-    <span class="s2">"columns"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"col"</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span>
-    <span class="s2">"rows"</span><span class="p">:</span> <span class="p">[[</span><span class="o">...</span><span class="p">],</span> <span class="o">...</span><span class="p">],</span>
-    <span class="s2">"row_count"</span><span class="p">:</span> <span class="mi">5</span><span class="p">,</span>
-<span class="p">}</span>
-</code></pre></div>
-<p>Reads may also include <code>"truncated": True</code> and a <code>"warning"</code> when the result exceeded <code>max_rows</code>. For <code>tx.write()</code>, <code>columns</code> and <code>rows</code> are empty and <code>row_count</code> is the number of rows affected.</p>
-<p>On failure, <code>db.query()</code> returns the following. A transaction's statements raise instead.</p>
-<div class="language-python highlight"><pre><span></span><code><span class="p">{</span>
-    <span class="s2">"success"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
-    <span class="s2">"error"</span><span class="p">:</span> <span class="s2">"&lt;message&gt;"</span><span class="p">,</span>
-<span class="p">}</span>
-</code></pre></div>
+<h2 id="sql-facade">SQL Facade<a class="headerlink" href="#sql-facade" title="Permanent link">&para;</a></h2>
+<p><code>get_database()</code> returns the object that extensions on the SQL plugins use to run <code>SELECT</code> statements and transactions. On a VectorAI DB server the call succeeds, but <code>query()</code> returns <code>{"success": false, "error": "querying is not supported for dbms 'vectorai'"}</code> and <code>transaction()</code> raises. Reach the engine through its REST API instead, as shown in <a href="index.html#reaching-the-engine">Reaching the Engine</a>.</p>
 
 
 
@@ -4136,7 +3968,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 23, 2026 13:42:36 UTC">November 23, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 2, 2026 17:14:28 UTC">December 2, 2026</span>
   </span>
 
     
@@ -4225,7 +4057,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="examples.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: Examples">
+          <a href="index.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: Extensions">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -4235,7 +4067,7 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                Examples
+                Extensions
               </div>
             </div>
           </a>

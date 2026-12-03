@@ -72,7 +72,7 @@ Minimal, read-only, vectors supplied by the caller:
 }
 ```
 
-Read-write with the embedding sidecar from the compose file (`conf.sidecar.json` in the image sources):
+Read-write with the embedding sidecar from the [compose file](#start-the-server):
 
 ```json
 {
@@ -198,7 +198,43 @@ The MCP endpoint is `http://localhost:8000/mcp` (streamable HTTP).
 !!! note "Container networking"
     `-p 127.0.0.1:8000:8000` publishes the server port on this machine only. Without an `oauth` block in `conf.json` the server has no authentication, so open the port to other machines (`-p 8000:8000`) only with OAuth or behind an authenticating gateway. `--add-host=host.docker.internal:host-gateway` lets the container reach services on the host machine (such as the engine on port 6573). Docker Desktop on Windows and macOS resolves `host.docker.internal` automatically. Linux requires the `--add-host` flag.
 
-With the embedding sidecar, use the compose file shipped with the image sources (`src/vectorai/docker/docker-compose.yml`):
+With the embedding sidecar, use Docker Compose. Save the following as `docker-compose.yml` next to `conf.json`. The sidecar sits behind the `embedding` profile, so the same file also starts the server alone:
+
+```yaml
+services:
+  actian-mcp-server:
+    image: ${MCP_SERVER_CONTAINER_IMAGE_NAME:-actian/vectorai-mcp-server}:${MCP_SERVER_CONTAINER_VERSION:-1.2.0}
+    container_name: ${MCP_SERVER_CONTAINER_NAME:-vectorai-mcp}
+    volumes:
+      - ${CONF_FILE:-./conf.json}:/app/conf.json:ro
+      - ${SSL_CERTFILE:-/dev/null}:/app/server.crt:ro
+      - ${SSL_KEYFILE:-/dev/null}:/app/server.key:ro
+    ports:
+      - "${MCP_SERVER_BIND_ADDRESS:-127.0.0.1}:${MCP_SERVER_PORT_OUTSIDE_CONTAINER:-8000}:${MCP_SERVER_PORT_INSIDE_CONTAINER:-8000}"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+  embedding:
+    image: ${EMBEDDING_IMAGE:-ghcr.io/huggingface/text-embeddings-inference:cpu-1.8}
+    container_name: ${EMBEDDING_CONTAINER_NAME:-vectorai-embedding}
+    command: ["--model-id", "${EMBEDDING_MODEL:-BAAI/bge-m3}", "--max-client-batch-size", "64"]
+    environment:
+      - AUTO_TRUNCATE=false
+    volumes:
+      - tei-cache:/data
+    profiles: ["embedding"]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:80/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      start_period: 300s
+      retries: 5
+
+volumes:
+  tei-cache:
+```
 
 ```bash
 CONF_FILE=./conf.json docker compose --profile embedding up -d
