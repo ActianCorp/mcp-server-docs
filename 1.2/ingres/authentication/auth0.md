@@ -172,7 +172,7 @@ You can authorize from either the application's APIs tab or the API's Applicatio
 
 **Option A - Authorize from Application:**
 
-1. Navigate to **Applications** > **Applications** > **your app** > **APIs** tab. For example, `Actian MCP Server App`.
+1. Navigate to **Applications** > **Applications** > **your app** > **API Access** tab. For example, `Actian MCP Server App`.
 2. Select your API from the list. For example, `mcp_server` with the identifier `https://<mcp-server-host>:8000/mcp`.
 3. On the **User-Delegated Access** tab, select `mcp:write` from the permission checklist (or **Select: All**), then select **Save**.
 4. Switch to the **Client Access** tab, select `mcp:write` from its own permission checklist the same way, then select **Save**.
@@ -412,7 +412,7 @@ You can also assign roles from the user's side: **User Management** > **Users** 
 
 Roles apply to users. An application that calls the server with its own token, using the client credentials grant, receives only the permissions selected for it on the **Client Access** tab:
 
-1. Open the application and API pair, as in [Step 3: Authorize Application for API](#step-3-authorize-the-application-for-the-api). Navigate to **Applications** > **Applications** > **the calling application** > **APIs** tab and select your API, or navigate to **Applications** > **APIs** > **your API** > **Application Access** tab and select the calling application.
+1. Open the application and API pair, as in [Step 3: Authorize Application for API](#step-3-authorize-the-application-for-the-api). Navigate to **Applications** > **Applications** > **the calling application** > **API Access** tab and select **Edit** on your API's row, or navigate to **Applications** > **APIs** > **your API** > **Application Access** tab and select **Edit** on the calling application's row.
 2. On the **Client Access** tab, select the per-target permissions, then select **Save**.
 
 !!! warning "Client Access and User-Delegated Access look identical"

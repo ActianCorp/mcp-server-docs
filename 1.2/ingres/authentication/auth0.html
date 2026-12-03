@@ -5058,7 +5058,7 @@
 <p>You can authorize from either the application's APIs tab or the API's Application Access tab:</p>
 <p><strong>Option A - Authorize from Application:</strong></p>
 <ol>
-<li>Navigate to <strong>Applications</strong> &gt; <strong>Applications</strong> &gt; <strong>your app</strong> &gt; <strong>APIs</strong> tab. For example, <code>Actian MCP Server App</code>.</li>
+<li>Navigate to <strong>Applications</strong> &gt; <strong>Applications</strong> &gt; <strong>your app</strong> &gt; <strong>API Access</strong> tab. For example, <code>Actian MCP Server App</code>.</li>
 <li>Select your API from the list. For example, <code>mcp_server</code> with the identifier <code>https://&lt;mcp-server-host&gt;:8000/mcp</code>.</li>
 <li>On the <strong>User-Delegated Access</strong> tab, select <code>mcp:write</code> from the permission checklist (or <strong>Select: All</strong>), then select <strong>Save</strong>.</li>
 <li>Switch to the <strong>Client Access</strong> tab, select <code>mcp:write</code> from its own permission checklist the same way, then select <strong>Save</strong>.</li>
@@ -5405,7 +5405,7 @@
 <h3 id="step-4-grant-permissions-to-machine-to-machine-callers">Step 4: Grant Permissions to Machine-to-Machine Callers<a class="headerlink" href="#step-4-grant-permissions-to-machine-to-machine-callers" title="Permanent link">&para;</a></h3>
 <p>Roles apply to users. An application that calls the server with its own token, using the client credentials grant, receives only the permissions selected for it on the <strong>Client Access</strong> tab:</p>
 <ol>
-<li>Open the application and API pair, as in <a href="#step-3-authorize-the-application-for-the-api">Step 3: Authorize Application for API</a>. Navigate to <strong>Applications</strong> &gt; <strong>Applications</strong> &gt; <strong>the calling application</strong> &gt; <strong>APIs</strong> tab and select your API, or navigate to <strong>Applications</strong> &gt; <strong>APIs</strong> &gt; <strong>your API</strong> &gt; <strong>Application Access</strong> tab and select the calling application.</li>
+<li>Open the application and API pair, as in <a href="#step-3-authorize-the-application-for-the-api">Step 3: Authorize Application for API</a>. Navigate to <strong>Applications</strong> &gt; <strong>Applications</strong> &gt; <strong>the calling application</strong> &gt; <strong>API Access</strong> tab and select <strong>Edit</strong> on your API's row, or navigate to <strong>Applications</strong> &gt; <strong>APIs</strong> &gt; <strong>your API</strong> &gt; <strong>Application Access</strong> tab and select <strong>Edit</strong> on the calling application's row.</li>
 <li>On the <strong>Client Access</strong> tab, select the per-target permissions, then select <strong>Save</strong>.</li>
 </ol>
 <div class="admonition warning">
@@ -5892,7 +5892,7 @@ curl<span class="w"> </span>-s<span class="w"> </span>-o<span class="w"> </span>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 27, 2026 07:24:22 UTC">November 27, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 3, 2026 02:26:52 UTC">December 3, 2026</span>
   </span>
 
     

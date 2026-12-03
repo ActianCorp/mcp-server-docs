@@ -183,7 +183,7 @@ You can authorize from either the application's APIs tab or the API's Applicatio
 
 **Option A - Authorize from Application:**
 
-1. Navigate to **Applications** > **Applications** > **your app** > **APIs** tab. For example, `Actian MCP Server App`.
+1. Navigate to **Applications** > **Applications** > **your app** > **API Access** tab. For example, `Actian MCP Server App`.
 2. Select your API from the list. For example, `mcp_server` with the identifier `https://<mcp-server-host>:8000/mcp`.
 3. On the **User-Delegated Access** tab, select `mcp:write` for a single-database deployment, or the needed per-target permissions for target URLs, then select **Save**.
 4. Switch to the **Client Access** tab and select the permissions needed by client-credentials callers, then select **Save**.

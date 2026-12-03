@@ -24,7 +24,7 @@ This guide shows how to get the issuer URL for `quarkus.oidc.auth-server-url`, t
 4. **Add the write scope**, in write mode only: add an `mcp:write` permission on the API's **Permissions** tab, turn on **Enable RBAC** and **Add Permissions in the Access Token** under **Settings > RBAC Settings**, then grant it through a role under **User Management > Roles**. A Client Credentials application also selects it on its own **API Access** tab. With targets, follow [Permissions with Targets](#permissions-with-targets) instead.
 5. **Create an Application:** Navigate to **Applications > Applications > + Create Application**. Choose **Native**, **Regular Web Application**, or **Single Page Application**. Copy the Client ID for the configuration.
 6. **Configure Allowed Callback URLs:** Set the **Allowed Callback URLs** in the application settings to match the MCP client’s redirect URI.
-7. **Grant API access:** Under the **APIs** tab of the application, authorize the API created in step 3.
+7. **Grant API access:** Under the **API Access** tab of the application, authorize the API created in step 3.
 8. **Enable compatibility profile:** Under **Settings > Advanced**, enable the **Resource Parameter Compatibility Profile**.
 9. **Update properties:** Set `quarkus.oidc.auth-server-url` in `application.properties` to `https://<your-tenant>.auth0.com/` and `quarkus.oidc.token.audience` to the API Identifier.
 10. **Start the server:** Follow the standard server startup instructions as described in [Start the Server](../../index.md#start-the-server) documentation.

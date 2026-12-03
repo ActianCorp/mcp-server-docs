@@ -4478,7 +4478,7 @@
 <li><strong>Add the write scope</strong>, in write mode only: add an <code>mcp:write</code> permission on the API's <strong>Permissions</strong> tab, turn on <strong>Enable RBAC</strong> and <strong>Add Permissions in the Access Token</strong> under <strong>Settings &gt; RBAC Settings</strong>, then grant it through a role under <strong>User Management &gt; Roles</strong>. A Client Credentials application also selects it on its own <strong>API Access</strong> tab. With targets, follow <a href="#permissions-with-targets">Permissions with Targets</a> instead.</li>
 <li><strong>Create an Application:</strong> Navigate to <strong>Applications &gt; Applications &gt; + Create Application</strong>. Choose <strong>Native</strong>, <strong>Regular Web Application</strong>, or <strong>Single Page Application</strong>. Copy the Client ID for the configuration.</li>
 <li><strong>Configure Allowed Callback URLs:</strong> Set the <strong>Allowed Callback URLs</strong> in the application settings to match the MCP client’s redirect URI.</li>
-<li><strong>Grant API access:</strong> Under the <strong>APIs</strong> tab of the application, authorize the API created in step 3.</li>
+<li><strong>Grant API access:</strong> Under the <strong>API Access</strong> tab of the application, authorize the API created in step 3.</li>
 <li><strong>Enable compatibility profile:</strong> Under <strong>Settings &gt; Advanced</strong>, enable the <strong>Resource Parameter Compatibility Profile</strong>.</li>
 <li><strong>Update properties:</strong> Set <code>quarkus.oidc.auth-server-url</code> in <code>application.properties</code> to <code>https://&lt;your-tenant&gt;.auth0.com/</code> and <code>quarkus.oidc.token.audience</code> to the API Identifier.</li>
 <li><strong>Start the server:</strong> Follow the standard server startup instructions as described in <a href="../../index.html#start-the-server">Start the Server</a> documentation.</li>
@@ -4865,7 +4865,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 27, 2026 06:23:58 UTC">November 27, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 3, 2026 02:26:52 UTC">December 3, 2026</span>
   </span>
 
     
