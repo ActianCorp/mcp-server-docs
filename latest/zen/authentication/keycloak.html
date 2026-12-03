@@ -1830,23 +1830,6 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Step 4 (Optional): Add Sub Override Mapper">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#verification_1" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Verification
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
 </li>
       
         <li class="md-nav__item">
@@ -1895,7 +1878,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#verification_2" class="md-nav__link">
+  <a href="#verification_1" class="md-nav__link">
     <span class="md-ellipsis">
       
         Verification
@@ -1922,10 +1905,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-6-create-keycloak-users-if-using-user-impersonation" class="md-nav__link">
+  <a href="#step-6-create-keycloak-users" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 6: Create Keycloak Users (If Using User Impersonation)
+        Step 6: Create Keycloak Users
       
     </span>
   </a>
@@ -4212,23 +4195,6 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Step 4 (Optional): Add Sub Override Mapper">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#verification_1" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Verification
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
 </li>
       
         <li class="md-nav__item">
@@ -4277,7 +4243,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#verification_2" class="md-nav__link">
+  <a href="#verification_1" class="md-nav__link">
     <span class="md-ellipsis">
       
         Verification
@@ -4304,10 +4270,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-6-create-keycloak-users-if-using-user-impersonation" class="md-nav__link">
+  <a href="#step-6-create-keycloak-users" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 6: Create Keycloak Users (If Using User Impersonation)
+        Step 6: Create Keycloak Users
       
     </span>
   </a>
@@ -4541,7 +4507,7 @@
 
 <h1 id="configuring-keycloak">Configuring Keycloak<a class="headerlink" href="#configuring-keycloak" title="Permanent link">&para;</a></h1>
 <p>This guide describes the creation and configuration of a Keycloak Realm, Client, and Audience Mapper. It enables the Actian MCP Server to authenticate users through OAuth 2.0 and OpenID Connect (OIDC). </p>
-<p>By the completion of this guide, you will have obtained the values that are required to populate the <code>oauth</code> block in the <code>conf.json</code> file. For the full configuration reference and shared concepts such as TLS, user impersonation, and security practices, see  <a href="index.html">Authentication Overview</a>.</p>
+<p>By the completion of this guide, you will have obtained the values that are required to populate the <code>oauth</code> block in the <code>conf.json</code> file. For the full configuration reference and shared concepts such as TLS and security practices, see <a href="index.html">Authentication Overview</a>.</p>
 <div class="admonition info">
 <p class="admonition-title">Generic OIDC provider</p>
 <p>FastMCP uses a generic OIDC provider. While there is no dedicated Keycloak class, the server uses the <code>OIDCProxy</code> provider, which is compatible with any OIDC-compliant identity provider.</p>
@@ -4559,10 +4525,9 @@
 </div>
 </li>
 <li>
-<p><strong>(Optional)</strong> Add a <strong>sub override mapper</strong> to the <code>sub</code> claim containing the username instead of a UUID.</p>
+<p><strong>Create an <code>mcp:write</code> client scope</strong> and attach it to the client as <strong>Optional</strong>, if <code>query_mode</code> is <code>read-write</code>. See <a href="#step-5-add-the-write-scope-read-write-deployments-only">Step 5</a>.</p>
 </li>
-<li><strong>Create an <code>mcp:write</code> client scope</strong> and attach it to the client as <strong>Optional</strong>, if <code>query_mode</code> is <code>read-write</code>. See <a href="#step-5-add-the-write-scope-read-write-deployments-only">Step 5</a>.</li>
-<li><strong>Create users</strong> in the realm, if using <code>user_impersonation: true</code>.</li>
+<li><strong>Create users</strong> in the realm. They need no Zen account.</li>
 <li><strong>Fill <code>conf.json</code></strong> file with the values from <a href="#step-1-create-a-keycloak-realm">Step 1</a> to <a href="#step-3-add-the-audience-mapper-required">Step 3</a>.</li>
 <li><strong>Start the server</strong> with <code>--transport sse</code>or <code>http</code> / <code>streamable-http</code>.</li>
 </ol>
@@ -4852,77 +4817,7 @@
 <p>If you still see a UUID instead of <code>actian-mcp</code> in the <code>aud</code> claim, the old token may be cached. Wait for it to expire (default 5 minutes) or go to <strong>Sessions</strong> in the Keycloak Admin Console and sign out of all sessions for the service account to force a fresh token.</p>
 </div>
 <h2 id="step-4-optional-add-the-sub-override-mapper">Step 4 (Optional): Add Sub Override Mapper<a class="headerlink" href="#step-4-optional-add-the-sub-override-mapper" title="Permanent link">&para;</a></h2>
-<p>By default, Keycloak sets the <code>sub</code> claim to a UUID. You can override it to contain the login name for easier <code>user_impersonation</code> mapping.</p>
-<ol>
-<li>Navigate to <strong>Clients</strong> &gt; your client &gt; <strong>Client scopes</strong> tab.</li>
-<li>Select the <strong><code>actian-mcp-dedicated</code></strong> link.</li>
-<li>Select <strong>Configure a new mapper</strong> &gt; <strong>User Property</strong>.</li>
-<li>
-<p>Configure the following fields:</p>
-<table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Value</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>Name</strong></td>
-<td><code>sub-override</code></td>
-<td>Acts as a label</td>
-</tr>
-<tr>
-<td><strong>Property</strong></td>
-<td><code>username</code></td>
-<td>Maps the login name</td>
-</tr>
-<tr>
-<td><strong>Token Claim Name</strong></td>
-<td><code>sub</code></td>
-<td>Overwrites the standard <code>sub</code> field</td>
-</tr>
-<tr>
-<td><strong>Claim JSON Type</strong></td>
-<td><code>String</code></td>
-<td>NA</td>
-</tr>
-<tr>
-<td><strong>Add to ID token</strong></td>
-<td><code>On</code></td>
-<td>NA</td>
-</tr>
-<tr>
-<td><strong>Add to access token</strong></td>
-<td><code>On</code></td>
-<td>NA</td>
-</tr>
-</tbody>
-</table>
-</li>
-<li>
-<p>Select <strong>Save</strong>.</p>
-</li>
-</ol>
-<h3 id="verification_1">Verification<a class="headerlink" href="#verification_1" title="Permanent link">&para;</a></h3>
-<p>After adding the mapper, the token contains the following:</p>
-<div class="language-json highlight"><pre><span></span><code><span class="p">{</span>
-<span class="w">  </span><span class="nt">"sub"</span><span class="p">:</span><span class="w"> </span><span class="s2">"jdoe"</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"iss"</span><span class="p">:</span><span class="w"> </span><span class="s2">"http://&lt;keycloak-host&gt;:8080/realms/actian-mcp"</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"aud"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"realm-management"</span><span class="p">,</span><span class="w"> </span><span class="s2">"account"</span><span class="p">,</span><span class="w"> </span><span class="s2">"actian-mcp"</span><span class="p">],</span>
-<span class="w">  </span><span class="nt">"preferred_username"</span><span class="p">:</span><span class="w"> </span><span class="s2">"jdoe"</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"scope"</span><span class="p">:</span><span class="w"> </span><span class="s2">"openid email profile"</span>
-<span class="p">}</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">OIDC spec trade-off</p>
-<p>The OIDC spec expects <code>sub</code> to be a stable, unique identifier (like a UUID). It is acceptable to override it with a username for internal tools like the MCP Server, but if a user renames their account, database permissions tied to the old name will break.</p>
-</div>
-<div class="admonition tip">
-<p class="admonition-title">Alternative: use preferred_username</p>
-<p>Instead of overriding <code>sub</code>, you can rely on the <code>preferred_username</code> claim (included by default when the <code>profile</code> scope is present). The MCP server's username extraction priority uses <code>preferred_username</code> before <code>sub</code>, so it works automatically without any mapper changes.</p>
-</div>
+<p>Not needed on Zen. On other databases this mapper puts the login name into the <code>sub</code> claim so that impersonation can map it to a database user. Zen never reads <code>sub</code>. The call log takes the caller name from <code>preferred_username</code>, which Keycloak adds to the token when the <code>profile</code> scope is present. That scope is present by default.</p>
 <h2 id="step-5-add-the-write-scope-read-write-deployments-only">Step 5: Add Write Scope (Read-Write Deployments Only)<a class="headerlink" href="#step-5-add-the-write-scope-read-write-deployments-only" title="Permanent link">&para;</a></h2>
 <p>Skip this step if <code>query_mode</code> is <code>read-only</code>. A read-only server never requests the <code>mcp:write</code> scope.</p>
 <p>When <code>query_mode</code> is <code>read-write</code>, the server requests <code>mcp:write</code> and rejects any write whose token does not carry it. For more information, see <a href="../write-support.html">Write support</a>.</p>
@@ -4985,19 +4880,19 @@
 <h3 id="user-eligibility">User Eligibility<a class="headerlink" href="#user-eligibility" title="Permanent link">&para;</a></h3>
 <p>In Keycloak a client scope is attached to a <strong>client</strong>, not to a user. Any user who authenticates through this client and requests <code>scope=openid mcp:write</code> receives it. Keycloak roles do not change that, because the server authorizes writes from the token's <code>scope</code> claim rather than from roles.</p>
 <div class="admonition important">
-<p class="admonition-title">Restrict writes per user in the database, not in Keycloak</p>
-<p>Keycloak cannot limit an optional client scope to particular users, so do not rely on it to decide who may write. Because <code>user_impersonation</code> runs each statement as the authenticated user, the effective control is the privileges you grant that user in the database. Grant <code>INSERT</code>, <code>UPDATE</code>, and <code>DELETE</code> only to the accounts that should have them, and leave the others with <code>SELECT</code>. A user who obtains <code>mcp:write</code> still cannot change a table they hold no write privilege on.</p>
-<p>This differs from Auth0, where the permission is assigned through a role and users without that role cannot obtain it at all. If you need the scope itself withheld per user, use a separate Keycloak client for read-only callers and attach <code>mcp:write</code> only to the client used by writers.</p>
+<p class="admonition-title">Keycloak cannot withhold the scope per user</p>
+<p>Keycloak cannot limit an optional client scope to particular users, so do not rely on it to decide who may write. On Zen every statement runs as the login in <code>conn_string</code> or in the target entry, whoever signed in, so database privileges cannot tell users apart either. If some users must not write, give them a separate Keycloak client without <code>mcp:write</code>, or point them at a <a href="../multi-target.html#read-only-personas">read-only persona</a> of the database.</p>
+<p>This differs from Auth0, where the permission is assigned through a role and users without that role cannot obtain it at all.</p>
 </div>
-<h3 id="verification_2">Verification<a class="headerlink" href="#verification_2" title="Permanent link">&para;</a></h3>
+<h3 id="verification_1">Verification<a class="headerlink" href="#verification_1" title="Permanent link">&para;</a></h3>
 <p>Confirm the realm advertises the scope:</p>
 <div class="language-bash highlight"><pre><span></span><code>curl<span class="w"> </span>-s<span class="w"> </span>https://&lt;keycloak-host&gt;:8443/realms/actian-mcp/.well-known/openid-configuration<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-o<span class="w"> </span><span class="s1">'"scopes_supported":\[[^]]*\]'</span>
 </code></pre></div>
 <p>The output contains <code>mcp:write</code>. Then, on the client's <strong>Client scopes</strong> tab, confirm <code>mcp:write</code> is listed with the <strong>Optional</strong> assigned type.</p>
 <div class="admonition warning">
-<p class="admonition-title">The database still decides what a user can change</p>
-<p>The <code>mcp:write</code> scope permits write statements in general. It does not grant table privileges. With <code>user_impersonation</code> enabled, each write also runs as that user's own database account, so grant the matching <code>INSERT</code>, <code>UPDATE</code>, and <code>DELETE</code> privileges in the database as well. See <a href="#creating-the-matching-database-user">Creating the Matching Database User</a>.</p>
+<p class="admonition-title">The database still decides what can change</p>
+<p>The <code>mcp:write</code> scope permits write statements in general. It does not grant table privileges. Every write runs as the login in <code>conn_string</code> or in the target entry, so that login's <code>INSERT</code>, <code>UPDATE</code>, and <code>DELETE</code> privileges set the limit for every user.</p>
 </div>
 <h3 id="step-53-per-target-scopes-resource-server-mode">Step 5.3: Per-Target Scopes (Resource-Server Mode)<a class="headerlink" href="#step-53-per-target-scopes-resource-server-mode" title="Permanent link">&para;</a></h3>
 <p>A server that <a href="../multi-target.html">serves several databases</a> in <a href="index.html#resource-server-mode">resource-server mode</a> checks a grant per URL, <code>actian:{host}:{instance}:{database}:read</code> or <code>:write</code>, instead of <code>mcp:write</code>. Keycloak issues them in the same way:</p>
@@ -5007,12 +4902,12 @@
 <li>Request the grants by name in the token request, for example <code>scope=openid actian:zen16:admin:DEMODATA:read</code>. They arrive in the token's <code>scope</code> claim, where the server reads them. The server also reads <code>scp</code> and <code>permissions</code>, so a hardcoded-claim mapper that writes the grants into <code>scp</code> also works.</li>
 </ol>
 <p>A <code>write</code> grant implies <code>read</code>. The server refuses a token without the grant for a URL with <code>403 insufficient_scope</code>. The <code>WWW-Authenticate</code> header names the grant to request. See <a href="index.html#per-target-scopes">Per-Target Scopes</a>.</p>
-<h2 id="step-6-create-keycloak-users-if-using-user-impersonation">Step 6: Create Keycloak Users (If Using User Impersonation)<a class="headerlink" href="#step-6-create-keycloak-users-if-using-user-impersonation" title="Permanent link">&para;</a></h2>
+<h2 id="step-6-create-keycloak-users">Step 6: Create Keycloak Users<a class="headerlink" href="#step-6-create-keycloak-users" title="Permanent link">&para;</a></h2>
 <div class="admonition warning">
-<p class="admonition-title">Not applicable to Zen</p>
-<p>Zen does not support <code>SET SESSION AUTHORIZATION</code>, so user impersonation is unavailable and <code>user_impersonation</code> must be <code>false</code>. Skip this step. See <a href="index.html#user-impersonation">User Impersonation</a>.</p>
+<p class="admonition-title">No matching Zen account</p>
+<p>Zen does not support <code>SET SESSION AUTHORIZATION</code>, so the server cannot run a query as the signed-in user. Keep <code>user_impersonation</code> at <code>false</code>. See <a href="index.html#user-impersonation">User Impersonation</a>.</p>
 </div>
-<p>People still sign in as Keycloak users. Create them as in any realm (<strong>Users</strong> &gt; <strong>Add user</strong>, then <strong>Credentials</strong> &gt; <strong>Set password</strong>). They need no matching Zen account. Every URL connects to Zen as the login in its target entry or <code>conn_string</code>. The server records the token's <code>preferred_username</code> in the <a href="../index.html#call-log">call log</a> only. Keycloak adds <code>preferred_username</code> to the token when the <code>profile</code> scope is present. That scope is present by default.</p>
+<p>People sign in as Keycloak users. Create them as in any realm (<strong>Users</strong> &gt; <strong>Add user</strong>, then <strong>Credentials</strong> &gt; <strong>Set password</strong>). They need no Zen account. Every URL connects to Zen as the login in its target entry or <code>conn_string</code>, so that login's table privileges bound what any user can read or change. The server records the token's <code>preferred_username</code> in the <a href="../index.html#call-log">call log</a> only. Keycloak adds <code>preferred_username</code> to the token when the <code>profile</code> scope is present. That scope is present by default.</p>
 <h2 id="step-7-assemble-the-final-configuration">Step 7: Assemble Final Configuration<a class="headerlink" href="#step-7-assemble-the-final-configuration" title="Permanent link">&para;</a></h2>
 <h3 id="mapping-summary">Mapping Summary<a class="headerlink" href="#mapping-summary" title="Permanent link">&para;</a></h3>
 <table>
@@ -5092,7 +4987,7 @@
 <li>You are <strong>redirected to the Keycloak login page</strong>.</li>
 <li>Log in with a Keycloak user, for example, <code>jdoe</code>.</li>
 <li>After logging in, Keycloak redirects you back to the MCP server with a valid token.</li>
-<li>Check server logs for <code>Stored database username: jdoe</code> to confirm user impersonation is active.</li>
+<li>Call <code>execute_query</code> with any <code>SELECT</code>. The server log shows <code>Request from authenticated user: jdoe</code>, and the <code>call_log</code> line for the call carries <code>"user": "jdoe"</code>.</li>
 </ol>
 <h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
 <h3 id="verify-oidc-discovery-endpoint">Verify OIDC Discovery Endpoint<a class="headerlink" href="#verify-oidc-discovery-endpoint" title="Permanent link">&para;</a></h3>
@@ -5113,8 +5008,7 @@
 <p>Decode the <code>access_token</code> at <a href="https://jwt.io">jwt.io</a> and verify the following:</p>
 <ul>
 <li><code>aud</code> contains Client ID, for example, <code>actian-mcp</code>.</li>
-<li><code>sub</code> contains the username (if you added the sub override mapper) or a UUID.</li>
-<li><code>preferred_username</code> contains the login name.</li>
+<li><code>preferred_username</code> contains the login name. The server records it in the call log. <code>sub</code> is a UUID and is not used.</li>
 </ul>
 <h3 id="common-errors">Common Errors<a class="headerlink" href="#common-errors" title="Permanent link">&para;</a></h3>
 <table>
@@ -5145,11 +5039,6 @@
 <td><code>KeyError</code> on startup (for example, <code>CLIENT_SECRET</code>)</td>
 <td>Some OAuth fields are present but others missing.</td>
 <td>Provide <strong>all</strong> required fields or remove <code>oauth</code> entirely.</td>
-</tr>
-<tr>
-<td><code>Could not extract username</code></td>
-<td>No usable username claim in token.</td>
-<td>Add sub-override mapper (<a href="#step-4-optional-add-the-sub-override-mapper">Step 4</a>). Ensure <code>preferred_username</code> is present or set <code>user_impersonation: false</code>.</td>
 </tr>
 <tr>
 <td><code>unauthorized</code> / 401 on every request</td>
@@ -5189,7 +5078,7 @@
 <tr>
 <td>Token validation behaves unexpectedly</td>
 <td>OIDC endpoint is unreachable at startup.</td>
-<td>The server falls back to default verification without <code>TokenCapturingJWTVerifier</code> - <code>user_impersonation</code> does not work even though the server appears to be running. Restart after the endpoint is accessible.</td>
+<td>The server falls back to default verification without <code>TokenCapturingJWTVerifier</code> even though it appears to be running. Restart after the endpoint is accessible.</td>
 </tr>
 </tbody>
 </table>
@@ -5321,7 +5210,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 23, 2026 13:42:36 UTC">November 23, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 2, 2026 16:14:20 UTC">December 2, 2026</span>
   </span>
 
     

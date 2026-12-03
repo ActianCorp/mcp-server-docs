@@ -23,7 +23,7 @@ Call these functions from the extension module.
 
 | Symbol | Signature | Returns |
 |--------|-----------|---------|
-| `get_current_user` | `get_current_user() -> str \| None` | The authenticated username, or `None` when OAuth or impersonation is off. Treat `None` as unknown, not as an authorization decision. |
+| `get_current_user` | `get_current_user() -> str \| None` | Always `None` on Zen: with `user_impersonation` at `false` the server derives no database identity. Treat `None` as unknown, not as an authorization decision. |
 | `get_current_scopes` | `get_current_scopes() -> frozenset[str]` | The scopes on the current request's access token, as exact strings. Empty unless OAuth is enabled and the server is in read-write mode. |
 | `has_scope` | `has_scope(scope: str) -> bool` | `True` if the current token carries `scope`, matched exactly. Same availability as `get_current_scopes()`. Use it for custom checks. The `mcp:write` gate is enforced automatically. |
 | `get_database` | `get_database() -> DatabaseAccess` | The database facade. |
@@ -47,7 +47,7 @@ The `db.transaction()` method returns this object.
 | Member | Signature | Behavior |
 |--------|-----------|----------|
 | Context manager | `async with db.transaction() as tx:` | Commits on a clean exit, rolls back on an exception, and always releases the connection. |
-| `begin` | `await tx.begin() -> Transaction` | Starts the transaction explicitly. The context manager calls this automatically. Raises if the server is not in read-write mode, if the caller's token lacks `mcp:write`, or if the authenticated user cannot be resolved when impersonation is required. |
+| `begin` | `await tx.begin() -> Transaction` | Starts the transaction explicitly. The context manager calls this automatically. Raises if the server is not in read-write mode or if the caller's token lacks the write scope: `mcp:write`, or the per-database `write` grant on a server that serves several databases. |
 | `query` | `await tx.query(sql, params=None) -> dict` | A `SELECT` on the pinned connection. Sees the transaction's own uncommitted writes. Raises on failure. |
 | `write` | `await tx.write(sql, params=None) -> dict` | Data Manipulation Language (DML) on the pinned connection. Raises on failure, aborting the transaction. |
 | `commit` | `await tx.commit() -> dict` | Commits and releases. Raises if the commit fails or the transaction already finished. |

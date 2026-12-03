@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Enable OAuth 2.0 / OIDC authentication for the Actian MCP Server — configuration reference, user impersonation, TLS setup, and security best practices.">
+        <meta name="description" content="Enable OAuth 2.0 / OIDC authentication for the Actian MCP Server — configuration reference, TLS setup, and security best practices.">
       
       
       
@@ -3752,23 +3752,6 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="User Impersonation">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#extracting-username" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Extracting Username
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
 </li>
       
         <li class="md-nav__item">
@@ -4015,8 +3998,8 @@ sequenceDiagram
 </tr>
 <tr>
 <td style="text-align: left;"><code>user_impersonation</code></td>
-<td style="text-align: left;">No</td>
-<td style="text-align: left;">Boolean. If <code>true</code> (the default setting), the server runs each query as the authenticated user using <code>SET SESSION AUTHORIZATION</code>.</td>
+<td style="text-align: left;">Yes, for Zen</td>
+<td style="text-align: left;">Must be <code>false</code>. Zen cannot run a query as the signed-in user. See <a href="#user-impersonation">User Impersonation</a>.</td>
 </tr>
 </tbody>
 </table>
@@ -4139,55 +4122,11 @@ actian:{host}:{instance}:{database}:write
 <h2 id="user-impersonation">User Impersonation<a class="headerlink" href="#user-impersonation" title="Permanent link">&para;</a></h2>
 <div class="admonition warning">
 <p class="admonition-title">Not supported on Zen</p>
-<p>Zen does not support <code>SET SESSION AUTHORIZATION</code>, so user impersonation is unavailable. Set <code>user_impersonation</code> to <code>false</code> inside the <code>oauth</code> block. The server ignores a top-level key. JWT authentication still works; only per-user database switching is skipped. The rest of this section describes the impersonation behavior that does not apply to Zen.</p>
+<p>Zen does not support <code>SET SESSION AUTHORIZATION</code>, so the server cannot run a query as the signed-in user. Set <code>user_impersonation</code> to <code>false</code> inside the <code>oauth</code> block. The server ignores a top-level key of that name.</p>
 </div>
-<p>By default, the <code>user_impersonation</code> field is set to <code>true</code>. The server extracts a username from the authenticated user's JWT and runs <code>SET SESSION AUTHORIZATION "&lt;username&gt;"</code> before executing a database query. This ensures users only interact with data their specific database account is permitted to see.</p>
-<p>Impersonation covers extension-authored tools as well as the built-in ones, so an extension is also bounded by the end user's database privileges. See <a href="../extensions/index.html#execution-identity">Extensions</a>.</p>
-<table>
-<thead>
-<tr>
-<th style="text-align: left;">user_impersonation</th>
-<th style="text-align: left;">Server</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;"><code>true</code> (default)</td>
-<td style="text-align: left;">Verify the <code>JWT</code> and run <code>SET SESSION AUTHORIZATION "&lt;user&gt;"</code> for each query. Every OAuth user needs a matching database account.</td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>false</code></td>
-<td style="text-align: left;">Verify the <code>JWT</code> and reject unauthenticated requests. However, all approved queries will run under the shared service-account connection pool credentials. If the token carries the caller's name, the server still records it in the <a href="../index.html#call-log">call log</a>.</td>
-</tr>
-</tbody>
-</table>
-<h3 id="extracting-username">Extracting Username<a class="headerlink" href="#extracting-username" title="Permanent link">&para;</a></h3>
-<p>When user impersonation is active, the server extracts the database username from the token using the following priority order:</p>
-<pre class="mermaid"><code>%%{init: {'theme': 'default', 'themeVariables': {'fontSize': '16px', 'fontFamily': 'arial'}}}%%
-flowchart TD
-    A[Incoming Request with JWT] --&gt; B{user_impersonation?}
-    B -- false --&gt; C[Run query as service account]
-    B -- true --&gt; D[Query userinfo endpoint]
-    D --&gt; E{username claim?}
-    E -- found --&gt; K[Use username]
-    E -- not found --&gt; F{preferred_username?}
-    F -- found --&gt; K
-    F -- not found --&gt; G{email claim?}
-    G -- found --&gt; H["Extract prefix (jdoe@example.com → jdoe)"]
-    H --&gt; K
-    G -- not found --&gt; I{sub claim?}
-    I -- found --&gt; J["Sanitize sub (auth0|12345 → 12345)"]
-    J --&gt; K
-    K --&gt; L["SET SESSION AUTHORIZATION 'username'"]
-    L --&gt; M[Execute query]</code></pre>
-<div class="admonition tip">
-<p class="admonition-title">Provider-Specific Behavior</p>
-<ul>
-<li><strong>Auth0</strong>: Does not return <code>username</code> or <code>preferred_username</code> by default. The server usually falls back to the email prefix. Ensure that the database usernames match the email prefixes, for example, create database user <code>jdoe</code> for <code>jdoe@example.com</code>.</li>
-<li><strong>Keycloak</strong>: Returns <code>preferred_username</code> by default when the <code>profile</code> scope is present. Create database users that match the Keycloak login names.</li>
-<li><strong>Either provider, when users sign in through an upstream connection</strong>: Auth0 and Keycloak can both broker logins from Google, Microsoft Entra, SAML, or corporate single sign-on. In that case the <code>sub</code> claim carries a provider-specific ID such as <code>google-oauth2|12345</code>. The server strips the prefix and is left with <code>12345</code>, which is unlikely to match a database account. Map a usable <code>username</code> in the provider's user profile, or set <code>user_impersonation</code> to <code>false</code>.  </li>
-</ul>
-</div>
+<p>Every query runs as the login in <code>conn_string</code> or in the target entry, whoever signed in. That login's privileges set the limit for every user and for every <a href="../extensions/index.html#execution-identity">extension</a>. JWT verification, the write scope, and the approval prompt work as described on this page.</p>
+<p>With <code>user_impersonation</code> set to <code>false</code>, the server still records who called. It reads a caller name from the access token's own claims, <code>username</code>, then <code>preferred_username</code>, then the prefix of <code>email</code>, and writes it to the <code>user</code> field of the <a href="../index.html#call-log">call log</a>. It never calls the provider's userinfo endpoint for this and never uses <code>sub</code>. Keycloak adds <code>preferred_username</code> when the <code>profile</code> scope is present, which it is by default. An Auth0 access token carries none of these claims by default, so the field stays empty for Auth0 logins.</p>
+<p>With the flag left at <code>true</code>, the server resolves a database username for every token, with a userinfo lookup, that Zen never uses. In <a href="#resource-server-mode">resource-server mode</a> it also rejects every token without a user claim.</p>
 <h2 id="secure-remote-deployments-with-https-and-tls">Secure Remote Deployments with HTTPS and TLS<a class="headerlink" href="#secure-remote-deployments-with-https-and-tls" title="Permanent link">&para;</a></h2>
 <p>OAuth 2.0 requires HTTPS. If you configure OAuth, the server mandates HTTPS and refuses to start unless you provide the <code>ssl_certfile</code> and <code>ssl_keyfile</code> paths.</p>
 <h3 id="step-1-generate-a-certificate">Step 1: Generate a Certificate<a class="headerlink" href="#step-1-generate-a-certificate" title="Permanent link">&para;</a></h3>
@@ -4349,7 +4288,7 @@ sudo<span class="w"> </span>update-ca-certificates
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 24, 2026 18:08:46 UTC">November 24, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 2, 2026 16:14:20 UTC">December 2, 2026</span>
   </span>
 
     

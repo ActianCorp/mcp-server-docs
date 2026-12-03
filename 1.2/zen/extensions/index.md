@@ -188,7 +188,7 @@ For finer-grained checks, read the token's scopes with `has_scope()` or `get_cur
 Zen authenticates through the connection, so your statements run as the configured account.
 
 !!! warning "Your extension is bounded by the configured account's privileges"
-    That account needs the table privileges your extension relies on, and your extension cannot read or write anything the account could not reach directly. When impersonation is required but the user cannot be resolved, the transaction is **rejected** rather than falling back to the service account.
+    That account needs the table privileges your extension relies on, and your extension cannot read or write anything the account could not reach directly. Zen has no per-user impersonation, so the signed-in user never changes this. See [User Impersonation](../authentication/index.md#user-impersonation).
 
 ### Confirmation Prompt Behavior
 
