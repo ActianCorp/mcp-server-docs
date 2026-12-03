@@ -344,6 +344,8 @@ The output contains `mcp:write`. Then, on the client's **Client scopes** tab, co
 !!! note
     `vectorai.url` is the engine's address as the container sees it: the Docker host's name or IP (`host.docker.internal` on Docker Desktop), or the engine container's network alias. Do not use `localhost` or `127.0.0.1`, which refer to the container itself. The `embedding` and `collections` blocks are described on the [overview](../index.md).
 
+    `embedding.base_url` in this example is the address of the compose sidecar. A container started with a plain `docker run` cannot resolve `embedding`: deploy with the compose file ([Step 3](index.md#step-3-deploy-the-docker)), or point `base_url` at an endpoint the container can reach, such as `http://host.docker.internal:11434/v1` for Ollama on the host.
+
 For TLS setup details (certificate generation, Docker deployment, trusting self-signed certificates), see [HTTPS / TLS for Remote Deployments](index.md#secure-remote-deployments-with-https-and-tls).
 
 For security best practices (file permissions, `.gitignore`, secrets management), see [Security Best Practices](index.md#security-best-practices).

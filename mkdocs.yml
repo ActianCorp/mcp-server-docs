@@ -110,7 +110,6 @@ nav:
       - Write Support: vectorai-db/write-support.md
       - Extensions:
           - vectorai-db/extensions/index.md
-          - Examples: vectorai-db/extensions/examples.md
           - API Reference: vectorai-db/extensions/api-reference.md
       - Tools: vectorai-db/tools/index.md
       - Resources: vectorai-db/resources/index.md

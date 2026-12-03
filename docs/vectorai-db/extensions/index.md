@@ -37,7 +37,7 @@ The server calls `register(server, config)` once at startup. Register your tools
 Implement `setup(config)` and `teardown()` only if your extension owns something that you must open and close explicitly, such as an HTTP client, a cache, or a connection pool of your own. Either can be `async` or plain.
 
 !!! note "Configuration never contains secrets"
-    The `config` argument holds the `config` block you set in `conf.json`, plus a short list of non-secret values (`dbms`, `max_rows`, `transport`). It never contains the engine API key, the embedding key, or OAuth secrets.
+    The `config` argument holds the `config` block you set in `conf.json`, plus the non-secret values `dbms` and `transport`, and `max_rows` if `conf.json` sets it (the VectorAI DB server itself does not use `max_rows`). It never contains the engine API key, the embedding key, or OAuth secrets.
 
 Give your tools schema-friendly signatures: typed parameters, and no `*args` or `**kwargs`.
 
@@ -141,7 +141,7 @@ It returns `True` only on explicit approval. A decline, a timeout, or a client t
 
 ### Write Scope Enforcement
 
-The automatic `mcp:write` check sits in the SQL transaction, so on a VectorAI DB server it never runs for an extension. When OAuth is on, check the scope yourself before a write:
+The automatic `mcp:write` check sits in the SQL transaction, so on a VectorAI DB server it never runs for an extension. Check the scope yourself before a write:
 
 ```python
 from actian_mcp_server.extension_api import has_scope
@@ -150,11 +150,11 @@ if not has_scope("mcp:write"):
     return {"success": False, "error": "write operations require the 'mcp:write' scope"}
 ```
 
-`has_scope()` and `get_current_scopes()` return values only in read-write mode with OAuth enabled. Without OAuth, every scope reads as absent, so do not make the check unconditional. Grant `mcp:write` to the users allowed to write, as described for [Auth0](../authentication/auth0.md) and [Keycloak](../authentication/keycloak.md).
+`has_scope()` and `get_current_scopes()` return values only in read-write mode with OAuth enabled. Without OAuth every scope reads as absent, so this check refuses every write on a server that has no `oauth` block. For an extension written for an OAuth deployment that is the right default. If the same extension must also run on a server without OAuth, put a switch in its `config` block, for example `"require_write_scope": false`, and skip the check when the switch is off. Grant `mcp:write` to the users allowed to write, as described for [Auth0](../authentication/auth0.md) and [Keycloak](../authentication/keycloak.md).
 
 ### Execution Identity
 
-Every engine request an extension makes runs with the key the extension sends, whoever the caller is. `get_current_user()` still names the caller, so an extension can log who asked. `request_write_confirmation()` asks the caller before a write.
+Every engine request an extension makes runs with the key the extension sends, whoever the caller is. With `user_impersonation` at its default `true`, `get_current_user()` names the caller, so an extension can log who asked. `request_write_confirmation()` asks the caller before a write.
 
 ### Confirmation Prompt Behavior
 
@@ -179,9 +179,6 @@ The `write_confirmation` setting does not silence the extension's prompt. If you
 ## Next Steps
 
 <div class="grid cards" markdown>
-
-- :material-file-code: **[Examples](examples.md)**  
-  Five runnable extensions written for the SQL plugins. Use them as templates for `register()`, tools, resources, and the approval prompt.
 
 - :material-book-open-variant: **[API reference](api-reference.md)**  
   Every function, signature, and return shape.
