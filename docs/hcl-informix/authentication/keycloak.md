@@ -298,6 +298,15 @@ Per-target scopes are grants on the client. Any user of that client may have the
 Do not use `mcp:write` to authorize writes to a target URL. Create and grant that target's `:write` scope instead. `mcp:write` is still the write scope for the single-database `/mcp` endpoint. See [Write support](../write-support.md#which-scope-authorizes-a-write) and [Multi-Target Deployments](../multi-target.md#authentication-and-scope-behavior).
 
 
+## Keep Self-Registration Off {#keep-self-registration-off}
+
+Only an administrator must create accounts in the realm. Do this step for all deployments, also when you do not use user impersonation. With user impersonation, the username also selects the database user.
+
+1. Navigate to **Realm settings** > **Login** tab.
+2. Make sure **User registration** is off. When it is on, the login page offers a registration link, and anyone who reaches it can create an account.
+3. If you add **Identity providers** for brokered sign-in, Keycloak creates an account the first time someone signs in through one. Add only providers whose users should reach this server.
+
+
 ## Step 6: Create Keycloak Users (If Using User Impersonation)
 
 If `user_impersonation` is `true`, each Keycloak user contains a matching database account. For more information, see [User Impersonation](index.md#user-impersonation).
@@ -340,14 +349,6 @@ GRANT SELECT ON TABLE products TO jdoe;
 !!! note "Federated identity (LDAP / Social login)"
     If Keycloak federates users from an external LDAP or social provider, the `sub` claim may be a UUID that does not match a database account. Ensure that the federated users have `preferred_username` set, or add the sub-override mapper ([Step 4](#step-4-optional-add-the-sub-override-mapper)), or set `user_impersonation: false`.
 
-
-### Keep Self-Registration Off {#keep-self-registration-off}
-
-Only an administrator should create accounts in the realm, whether or not you use user impersonation. With user impersonation, the username also selects the database user.
-
-1. Navigate to **Realm settings** > **Login** tab.
-2. Make sure **User registration** is off. When it is on, the login page offers a registration link, and anyone who reaches it can create an account.
-3. If you add **Identity providers** for brokered sign-in, Keycloak creates an account the first time someone signs in through one. Add only providers whose users should reach this server.
 
 ## Step 7: Assemble Final Configuration {#step-7-assemble-the-final-configuration}
 
@@ -528,6 +529,5 @@ Keycloak tokens have a configurable lifetime:
 |---|---|
 | **Development** | Enable direct access grants for `curl`-based testing. |
 | **Staging / Production** | Deploy Keycloak behind HTTPS. Always use HTTPS for `CONFIG_URL`, `BASE_URL`, and callback URLs. Use a strong `CLIENT_SECRET`. **Disable direct access grants**. Change default admin credentials. |
-
 
 

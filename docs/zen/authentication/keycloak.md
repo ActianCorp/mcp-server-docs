@@ -245,6 +245,15 @@ A server that [serves several databases](../multi-target.md) in [resource-server
 
 A `write` grant implies `read`. The server refuses a token without the grant for a URL with `403 insufficient_scope`. The `WWW-Authenticate` header names the grant to request. See [Per-Target Scopes](index.md#per-target-scopes).
 
+## Keep Self-Registration Off {#keep-self-registration-off}
+
+Only an administrator must create accounts in the realm. Do this step for all deployments.
+
+1. Navigate to **Realm settings** > **Login** tab.
+2. Make sure **User registration** is off. When it is on, the login page offers a registration link, and anyone who reaches it can create an account.
+3. If you add **Identity providers** for brokered sign-in, Keycloak creates an account the first time someone signs in through one. Add only providers whose users should reach this server.
+
+
 ## Step 6: Create Keycloak Users
 
 !!! warning "No matching Zen account"
@@ -252,14 +261,6 @@ A `write` grant implies `read`. The server refuses a token without the grant for
 
 People sign in as Keycloak users. Create them as in any realm (**Users** > **Add user**, then **Credentials** > **Set password**). They need no Zen account. Every URL connects to Zen as the login in its target entry or `conn_string`, so that login's table privileges bound what any user can read or change. The server records the token's `preferred_username` in the [call log](../index.md#call-log) only. Keycloak adds `preferred_username` to the token when the `profile` scope is present. That scope is present by default.
 
-
-### Keep Self-Registration Off {#keep-self-registration-off}
-
-Only an administrator should create accounts in the realm, whether or not you use user impersonation.
-
-1. Navigate to **Realm settings** > **Login** tab.
-2. Make sure **User registration** is off. When it is on, the login page offers a registration link, and anyone who reaches it can create an account.
-3. If you add **Identity providers** for brokered sign-in, Keycloak creates an account the first time someone signs in through one. Add only providers whose users should reach this server.
 
 ## Step 7: Assemble Final Configuration {#step-7-assemble-the-final-configuration}
 
@@ -433,6 +434,5 @@ Keycloak tokens have a configurable lifetime:
 |---|---|
 | **Development** | Enable direct access grants for `curl`-based testing. |
 | **Staging / Production** | Deploy Keycloak behind HTTPS. Always use HTTPS for `CONFIG_URL`, `BASE_URL`, and callback URLs. Use a strong `CLIENT_SECRET`. **Disable direct access grants**. Change default admin credentials. |
-
 
 

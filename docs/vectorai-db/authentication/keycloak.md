@@ -269,6 +269,15 @@ curl -s https://<keycloak-host>:8443/realms/actian-mcp/.well-known/openid-config
 The output contains `mcp:write`. Then, on the client's **Client scopes** tab, confirm `mcp:write` is listed with the **Optional** assigned type.
 
 
+## Keep Self-Registration Off {#keep-self-registration-off}
+
+Only an administrator must create accounts in the realm. Do this step for all deployments.
+
+1. Navigate to **Realm settings** > **Login** tab.
+2. Make sure **User registration** is off. When it is on, the login page offers a registration link, and anyone who reaches it can create an account.
+3. If you add **Identity providers** for brokered sign-in, Keycloak creates an account the first time someone signs in through one. Add only providers whose users should reach this server.
+
+
 ## Step 6: Create Keycloak Users
 
 !!! note "No database accounts on VectorAI DB"
@@ -298,14 +307,6 @@ The output contains `mcp:write`. Then, on the client's **Client scopes** tab, co
 !!! note "Federated identity (LDAP / Social login)"
     With `user_impersonation: true`, the server records a user by the `sub` claim (a UUID by default) when Keycloak federates that user from an external Lightweight Directory Access Protocol (LDAP) or social provider and the user arrives without `preferred_username` or an email. Set `preferred_username` for the federated users, or add the sub-override mapper ([Step 4](#step-4-optional-add-the-sub-override-mapper)).
 
-
-### Keep Self-Registration Off {#keep-self-registration-off}
-
-Only an administrator should create accounts in the realm, whether or not you use user impersonation.
-
-1. Navigate to **Realm settings** > **Login** tab.
-2. Make sure **User registration** is off. When it is on, the login page offers a registration link, and anyone who reaches it can create an account.
-3. If you add **Identity providers** for brokered sign-in, Keycloak creates an account the first time someone signs in through one. Add only providers whose users should reach this server.
 
 ## Step 7: Assemble Final Configuration {#step-7-assemble-the-final-configuration}
 
@@ -487,6 +488,5 @@ Keycloak tokens have a configurable lifetime:
 |---|---|
 | **Development** | Enable direct access grants for `curl`-based testing. |
 | **Staging / Production** | Deploy Keycloak behind HTTPS. Always use HTTPS for `CONFIG_URL`, `BASE_URL`, and callback URLs. Use a strong `CLIENT_SECRET`. **Disable direct access grants**. Change default admin credentials. |
-
 
 
