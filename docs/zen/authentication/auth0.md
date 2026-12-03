@@ -199,6 +199,16 @@ People sign in as Auth0 users. Create them in **User Management** > **Users** > 
 
 The server records a caller name in the [call log](../index.md#call-log) only when the access token carries a `username`, `preferred_username`, or `email` claim. An Auth0 access token carries none of these by default, so the `user` field of the call log stays empty for Auth0 logins. The server never uses the `sub` claim as a name.
 
+### Turn Off Self-Registration {#turn-off-self-registration}
+
+Do this whether or not you use user impersonation. While sign-ups are allowed, anyone who reaches the Auth0 login page can create an account with any email address and get a token for this server.
+
+1. Navigate to **Authentication** > **Database** and select the connection your application uses, for example `Username-Password-Authentication`.
+2. Turn on **Disable Sign Ups**.
+3. Navigate to **Applications** > **Applications** > **your app** > **Connections** tab. Turn off every social or enterprise connection, such as Google, that lets people outside your organization sign in.
+
+Create accounts yourself, as an administrator.
+
 ### Step 4.1: Grant Write Scope (Read-Write Deployments Only) {#step-43-grant-the-write-scope-read-write-deployments-only}
 
 Skip this step if `query_mode` is `read-only`.

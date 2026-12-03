@@ -100,6 +100,11 @@ Impersonation covers extension-authored tools as well as the built-in ones, so a
 | `true` (default) | Verify the `JWT` and run `SET SESSION AUTHORIZATION "<user>"` for each query. Every OAuth user needs a matching database account. |
 | `false` | Verify the `JWT` and reject unauthenticated requests. However, all approved queries will run under the shared service-account connection pool credentials.|
 
+!!! danger "Only accounts that you create should be able to sign in"
+    With `user_impersonation` set to `true`, the token decides which database user runs the queries: its `username` or `preferred_username` claim, or the part of the email address before `@`. The domain of the email address is not checked, and the server does not limit which database users a token may name. If the identity provider lets anyone create an account, a person can sign up as `informix@example.com` and run queries as the database user `informix`.
+
+    Turn off self-registration in the identity provider, and create accounts only as an administrator. See [Auth0](auth0.md#turn-off-self-registration) and [Keycloak](keycloak.md#keep-self-registration-off). Check existing accounts for names or email addresses that match privileged database users, such as the database administrator or the service account.
+
 ### Extracting Username
 
 When user impersonation is active, the server extracts the database username from the token using the following priority order:
@@ -266,6 +271,9 @@ By default, Node.js-based MCP clients (VS Code and Cursor) reject self-signed ce
 
     - **Mandate HTTPS**: Always use `https://` for the `BASE_URL`. Tokens sent over plain HTTP are vulnerable to interception.
 
+
+!!! danger "Restrict who can create accounts in the identity provider"
+    Any account that can sign in to the identity provider can get a token for this server. Turn off self-registration (open sign-up) in the Auth0 tenant or Keycloak realm, and create accounts only as an administrator. See [Auth0](auth0.md#turn-off-self-registration) and [Keycloak](keycloak.md#keep-self-registration-off). With user impersonation, the account name also decides which database user runs the queries. See [User Impersonation](#user-impersonation).
 
 ## Provider Setup Guides
 

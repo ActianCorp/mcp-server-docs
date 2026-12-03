@@ -320,6 +320,14 @@ GRANT SELECT ON TABLE products TO jdoe;
     If Keycloak federates users from an external LDAP or social provider, the `sub` claim may be a UUID that does not match a database account. Ensure that the federated users have `preferred_username` set, or add the sub-override mapper ([Step 4](#step-4-optional-add-the-sub-override-mapper)), or set `user_impersonation: false`.
 
 
+### Keep Self-Registration Off {#keep-self-registration-off}
+
+Only an administrator should create accounts in the realm, whether or not you use user impersonation. With user impersonation, the username also selects the database user.
+
+1. Navigate to **Realm settings** > **Login** tab.
+2. Make sure **User registration** is off. When it is on, the login page offers a registration link, and anyone who reaches it can create an account.
+3. If you add **Identity providers** for brokered sign-in, Keycloak creates an account the first time someone signs in through one. Add only providers whose users should reach this server.
+
 ## Step 7: Assemble Final Configuration {#step-7-assemble-the-final-configuration}
 
 ### Mapping Summary
@@ -370,6 +378,40 @@ For TLS setup details (certificate generation, Docker deployment, trusting self-
 
 For security best practices (file permissions, `.gitignore`, secrets management), see [Security Best Practices](index.md#security-best-practices).
 
+
+## Trust Keycloak Certificate {#trust-the-keycloak-certificate}
+
+Skip this step if Keycloak is served over HTTP, or over HTTPS with a certificate from a public certificate authority (CA).
+
+The server connects to Keycloak to read its discovery document and signing keys. If Keycloak's certificate is self-signed or issued by a private CA, the container does not trust it, and these connections fail with a certificate verification error such as `CERTIFICATE_VERIFY_FAILED`. Mount the CA certificate, in PEM format, into the container, and set `SSL_CERT_FILE` to its path in the container:
+
+```bash
+docker run -p 8000:8000 \
+  -e SSL_CERT_FILE=/app/keycloak.crt \
+  -v /path/to/keycloak-ca.crt:/app/keycloak.crt:ro \
+  -v /path/to/conf.json:/app/conf.json:ro \
+  -v /path/to/server.crt:/app/server.crt:ro \
+  -v /path/to/server.key:/app/server.key:ro \
+  actian/analytics-engine-mcp-server:1.2.0
+```
+
+With Docker Compose, add the same setting and mount to the server's service:
+
+```yaml
+    environment:
+      SSL_CERT_FILE: /app/keycloak.crt
+    volumes:
+      - /path/to/keycloak-ca.crt:/app/keycloak.crt:ro
+```
+
+!!! warning "`SSL_CERT_FILE` replaces the default list of trusted CAs"
+    While `SSL_CERT_FILE` is set, the server trusts only the certificates in that file for its HTTPS connections. If the server also connects to a service with a publicly issued certificate, for example a service that an extension calls, add Keycloak's CA certificate to a copy of your system's CA bundle and mount that file instead:
+
+    ```bash
+    cat /etc/ssl/certs/ca-certificates.crt keycloak-ca.crt > mcp-ca-bundle.crt
+    ```
+
+    The location of the system bundle depends on the operating system. `/etc/ssl/certs/ca-certificates.crt` is the location on Debian and Ubuntu.
 
 ## Verify Setup End-to-End {#verify-end-to-end}
 

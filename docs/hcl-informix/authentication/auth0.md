@@ -208,6 +208,16 @@ After saving, the application row on the **Application Access** tab shows a gree
 
 If `user_impersonation` is `true`, the authenticated user's identity is forwarded to the database through `SET SESSION AUTHORIZATION`. Each Auth0 user must have a matching database account. For more information, see [User Impersonation](index.md#user-impersonation).
 
+### Turn Off Self-Registration {#turn-off-self-registration}
+
+Do this whether or not you use user impersonation. While sign-ups are allowed, anyone who reaches the Auth0 login page can create an account with any email address and get a token for this server. With user impersonation, the email address can also select an existing database user. See [User Impersonation](index.md#user-impersonation).
+
+1. Navigate to **Authentication** > **Database** and select the connection your application uses, for example `Username-Password-Authentication`.
+2. Turn on **Disable Sign Ups**.
+3. Navigate to **Applications** > **Applications** > **your app** > **Connections** tab. Turn off every social or enterprise connection, such as Google, that lets people outside your organization sign in.
+
+Create accounts yourself, as an administrator.
+
 ### Step 4.1: Create User in Auth0 {#step-41-create-the-user-in-auth0}
 
 1. In the Auth0 Dashboard, navigate to **User Management** > **Users**.
