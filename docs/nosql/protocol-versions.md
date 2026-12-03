@@ -20,7 +20,7 @@ Which protocol a client uses is decided by the client. To make a client use the 
 
 ## Write Confirmation on Each Protocol
 
-Every write still needs a person's confirmation, and the server still enforces the answer. What differs is how the question travels. See [Write Support](write-support.md) for the other checks a write must clear.
+A write still needs a person's confirmation (from an extension tool, when the extension asks for one), and the server still enforces the answer. What differs is how the question travels. See [Write Support](write-support.md) for the other checks a write must clear.
 
 | Protocol | How the confirmation works |
 |----------|----------------------------|
