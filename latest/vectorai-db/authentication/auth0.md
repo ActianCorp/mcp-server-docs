@@ -190,6 +190,17 @@ After saving, the application row on the **Application Access** tab shows a gree
     Authorizing the application here means it is *allowed to request* `mcp:write`. It does not mean that any particular user's token carries it. With **Enable RBAC** on (required in [Step 1.1](#step-11-add-the-write-scope-read-write-deployments-only)), a user's token includes `mcp:write` only when that user holds it through a role. That is a separate, per-user assignment in [Step 4.2](#step-42-grant-the-write-scope-read-write-deployments-only). Both steps are required for read-write deployments.
 
 
+## Turn Off Self-Registration {#turn-off-self-registration}
+
+Do this step for all deployments. While sign-ups are allowed, anyone who reaches the Auth0 login page can create an account with any email address and get a token for this server.
+
+1. Navigate to **Authentication** > **Database** and select the connection your application uses, for example `Username-Password-Authentication`.
+2. Turn on **Disable Sign Ups**.
+3. Navigate to **Applications** > **Applications** > **your app** > **Connections** tab. Turn off every social or enterprise connection, such as Google, that lets people outside your organization sign in.
+
+Create accounts yourself, as an administrator.
+
+
 ## Step 4: Create Auth0 Users
 
 !!! note "No database accounts on VectorAI DB"

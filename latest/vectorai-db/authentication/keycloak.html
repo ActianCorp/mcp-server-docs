@@ -3668,6 +3668,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#keep-self-registration-off" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Keep Self-Registration Off
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#step-6-create-keycloak-users" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3714,6 +3725,17 @@
         
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trust-the-keycloak-certificate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Trust Keycloak Certificate
+      
+    </span>
+  </a>
   
 </li>
       
@@ -4282,6 +4304,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#keep-self-registration-off" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Keep Self-Registration Off
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#step-6-create-keycloak-users" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4328,6 +4361,17 @@
         
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trust-the-keycloak-certificate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Trust Keycloak Certificate
+      
+    </span>
+  </a>
   
 </li>
       
@@ -4973,6 +5017,13 @@
 <span class="w">  </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-o<span class="w"> </span><span class="s1">'"scopes_supported":\[[^]]*\]'</span>
 </code></pre></div>
 <p>The output contains <code>mcp:write</code>. Then, on the client's <strong>Client scopes</strong> tab, confirm <code>mcp:write</code> is listed with the <strong>Optional</strong> assigned type.</p>
+<h2 id="keep-self-registration-off">Keep Self-Registration Off<a class="headerlink" href="#keep-self-registration-off" title="Permanent link">&para;</a></h2>
+<p>Only an administrator must create accounts in the realm. Do this step for all deployments.</p>
+<ol>
+<li>Navigate to <strong>Realm settings</strong> &gt; <strong>Login</strong> tab.</li>
+<li>Make sure <strong>User registration</strong> is off. When it is on, the login page offers a registration link, and anyone who reaches it can create an account.</li>
+<li>If you add <strong>Identity providers</strong> for brokered sign-in, Keycloak creates an account the first time someone signs in through one. Add only providers whose users should reach this server.</li>
+</ol>
 <h2 id="step-6-create-keycloak-users">Step 6: Create Keycloak Users<a class="headerlink" href="#step-6-create-keycloak-users" title="Permanent link">&para;</a></h2>
 <div class="admonition note">
 <p class="admonition-title">No database accounts on VectorAI DB</p>
@@ -5114,6 +5165,30 @@
 </div>
 <p>For TLS setup details (certificate generation, Docker deployment, trusting self-signed certificates), see <a href="index.html#secure-remote-deployments-with-https-and-tls">HTTPS / TLS for Remote Deployments</a>.</p>
 <p>For security best practices (file permissions, <code>.gitignore</code>, secrets management), see <a href="index.html#security-best-practices">Security Best Practices</a>.</p>
+<h2 id="trust-the-keycloak-certificate">Trust Keycloak Certificate<a class="headerlink" href="#trust-the-keycloak-certificate" title="Permanent link">&para;</a></h2>
+<p>Skip this step if Keycloak is served over HTTP, or over HTTPS with a certificate from a public certificate authority (CA).</p>
+<p>The server connects to Keycloak to read its discovery document and signing keys. If Keycloak's certificate is self-signed or issued by a private CA, the container does not trust it, and these connections fail with a certificate verification error such as <code>CERTIFICATE_VERIFY_FAILED</code>. Mount the CA certificate, in PEM format, into the container, and set <code>SSL_CERT_FILE</code> to its path in the container:</p>
+<div class="language-bash highlight"><pre><span></span><code>docker<span class="w"> </span>run<span class="w"> </span>-p<span class="w"> </span><span class="m">8000</span>:8000<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-e<span class="w"> </span><span class="nv">SSL_CERT_FILE</span><span class="o">=</span>/app/keycloak.crt<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-v<span class="w"> </span>/path/to/keycloak-ca.crt:/app/keycloak.crt:ro<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-v<span class="w"> </span>/path/to/conf.json:/app/conf.json:ro<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-v<span class="w"> </span>/path/to/server.crt:/app/server.crt:ro<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-v<span class="w"> </span>/path/to/server.key:/app/server.key:ro<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>actian/vectorai-mcp-server:1.2.0
+</code></pre></div>
+<p>With Docker Compose, add the same setting and mount to the server's service:</p>
+<div class="language-yaml highlight"><pre><span></span><code><span class="w">    </span><span class="nt">environment</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">SSL_CERT_FILE</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/app/keycloak.crt</span>
+<span class="w">    </span><span class="nt">volumes</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/path/to/keycloak-ca.crt:/app/keycloak.crt:ro</span>
+</code></pre></div>
+<div class="admonition warning">
+<p class="admonition-title"><code>SSL_CERT_FILE</code> replaces the default list of trusted CAs</p>
+<p>While <code>SSL_CERT_FILE</code> is set, the server trusts only the certificates in that file for its HTTPS connections. If the server also connects to a service with a publicly issued certificate, for example a hosted embedding provider, an engine with a publicly issued certificate, or a service an extension calls, add Keycloak's CA certificate to a copy of your system's CA bundle and mount that file instead:</p>
+<div class="language-bash highlight"><pre><span></span><code>cat<span class="w"> </span>/etc/ssl/certs/ca-certificates.crt<span class="w"> </span>keycloak-ca.crt<span class="w"> </span>&gt;<span class="w"> </span>mcp-ca-bundle.crt
+</code></pre></div>
+<p>The location of the system bundle depends on the operating system. <code>/etc/ssl/certs/ca-certificates.crt</code> is the location on Debian and Ubuntu.</p>
+</div>
 <h2 id="verify-end-to-end">Verify Setup End-to-End<a class="headerlink" href="#verify-end-to-end" title="Permanent link">&para;</a></h2>
 <p>After starting the MCP server container with OAuth configured:</p>
 <ol>
@@ -5350,7 +5425,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 1, 2026 21:26:50 UTC">December 1, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 3, 2026 21:17:20 UTC">December 3, 2026</span>
   </span>
 
     
