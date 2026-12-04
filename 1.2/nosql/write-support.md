@@ -1,13 +1,13 @@
 ---
 title: Write Support
-description: How to let the Actian MCP Server for NoSQL create, update, and delete objects, and the three checks (the setting, the write scope, and human confirmation) that authorize every write.
+description: How to let the Actian MCP Server for NoSQL create, update, and delete objects, and the three checks (the setting, the write scope, and human confirmation) that authorize a write.
 ---
 
 # Write Support
 
 The Actian MCP Server for Actian NoSQL is read-only by default. Setting `nsql.writes.enabled` to `true` adds three tools that change data: `create_objects`, `update_objects`, and `delete_objects`. A deployment that never sets it is not affected by anything on this page.
 
-Turning writes on does not give the connected AI agent unrestricted access to the database. Every write clears three independent checks: the server setting, the caller's write scope, and a person confirming the operation. Each of them can stop it. This page covers all three, the properties that tune them, and what to do when the write tools do not appear in the client at all.
+Turning writes on does not give the connected AI agent unrestricted access to the database. Every write by these tools clears three independent checks: the server setting, the caller's write scope, and a person confirming the operation. Each of them can stop it. This page covers all three, the properties that tune them, and what to do when the write tools do not appear in the client at all.
 
 For each tool's parameters, batch limits, and result shape, see [Tools](tools/index.md). Tools contributed by an [extension](extensions/index.md) pass the setting and scope checks too; a person confirms only when the extension asks. See [Write Gating for Extension Tools](extensions/index.md#write-gating-for-extension-tools).
 
@@ -56,7 +56,7 @@ Every call that does reach the server passes three independent checks, in the or
 |-------|------------------|-----------------|
 | `nsql.writes.enabled` | The setting must be `true`. | Always. Re-checked here as a backstop, having already governed registration. |
 | Write scope | The access token must carry the write scope of the mode: `mcp:write` without targets, or, with targets, `actian:{target}:write` for the target the request is routed to, where `mcp:write` grants nothing. | Only when authentication is enabled (`mcp.auth.enabled=true`). An unauthenticated server does not check scopes. |
-| Human confirmation | A person must confirm the operation in the connected client. | Always, unless you disable it with `nsql.writes.confirmation-required`. |
+| Human confirmation | A person must confirm the operation in the connected client. | For the built-in write tools, always, unless you disable it with `nsql.writes.confirmation-required`. For an extension tool, only when the extension asks. |
 
 On the stateful protocol, the sequence below picks up at this second stage, with the tool already registered:
 
