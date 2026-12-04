@@ -406,7 +406,7 @@ With Docker Compose, add the same setting and mount to the server's service:
 ```
 
 !!! warning "`SSL_CERT_FILE` replaces the default list of trusted CAs"
-    While `SSL_CERT_FILE` is set, the server trusts only the certificates in that file for its HTTPS connections. If the server also connects to a service with a publicly issued certificate, for example a service that an extension calls, add Keycloak's CA certificate to a copy of your system's CA bundle and mount that file instead:
+    While `SSL_CERT_FILE` is set, the server trusts only the certificates in that file for its HTTPS connections. If the server also connects to a service with a publicly issued certificate, for example, a service that an extension calls, add Keycloak's CA certificate to a copy of the system's CA bundle and mount that file instead:
 
     ```bash
     cat /etc/ssl/certs/ca-certificates.crt keycloak-ca.crt > mcp-ca-bundle.crt

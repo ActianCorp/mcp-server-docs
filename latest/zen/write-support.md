@@ -101,11 +101,11 @@ To configure the `mcp:write` scope in the identity provider, see [Auth0](authent
 ```
 
 - `WARNING` is not enough. A write rejected because the prompt timed out, or because the client cannot show the prompt, is logged at `WARNING` with the same summary.
-- `ERROR` applies to the whole server. It also hides informational messages, such as start-up and request lines, and every other warning, including the `WRITE EXECUTED WITHOUT CONFIRMATION` entries. Errors are still logged.
+- `ERROR` applies to the whole server. It also hides informational messages, such as startup and request lines, and every other warning, including the `WRITE EXECUTED WITHOUT CONFIRMATION` entries. Errors are still logged.
 - `log_level` does not turn off the [call log](index.md#call-log).
 - Do not set `write_confirmation` to `false` to avoid these entries. That removes the approval step for every write.
 
-Where writes are not needed, keep `query_mode` at `read-only`. Restrict who can read the server log, for example with `docker logs` or in a log collection system.
+Where writes are not needed, keep `query_mode` at `read-only`. Restrict who can read the server log, for example, with `docker logs` or in a log collection system.
 
 ## Skipping Approval Prompt {#skipping-the-approval-prompt}
 

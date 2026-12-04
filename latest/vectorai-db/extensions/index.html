@@ -4048,7 +4048,7 @@
 <span class="k">if</span> <span class="ow">not</span> <span class="n">has_scope</span><span class="p">(</span><span class="s2">"mcp:write"</span><span class="p">):</span>
     <span class="k">return</span> <span class="p">{</span><span class="s2">"success"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span> <span class="s2">"error"</span><span class="p">:</span> <span class="s2">"write operations require the 'mcp:write' scope"</span><span class="p">}</span>
 </code></pre></div>
-<p><code>has_scope()</code> and <code>get_current_scopes()</code> return values only in read-write mode with OAuth enabled. Without OAuth every scope reads as absent, so this check refuses every write on a server that has no <code>oauth</code> block. For an extension written for an OAuth deployment that is the right default. If the same extension must also run on a server without OAuth, put a switch in its <code>config</code> block, for example <code>"require_write_scope": false</code>, and skip the check when the switch is off. Grant <code>mcp:write</code> to the users allowed to write, as described for <a href="../authentication/auth0.html">Auth0</a> and <a href="../authentication/keycloak.html">Keycloak</a>.</p>
+<p><code>has_scope()</code> and <code>get_current_scopes()</code> return values only in read-write mode with OAuth enabled. Without OAuth every scope reads as absent, so this check refuses every write on a server that has no <code>oauth</code> block. For an extension written for an OAuth deployment that is the right default. If the same extension must also run on a server without OAuth, put a switch in its <code>config</code> block, for example, <code>"require_write_scope": false</code>, and skip the check when the switch is off. Grant <code>mcp:write</code> to the users allowed to write, as described for <a href="../authentication/auth0.html">Auth0</a> and <a href="../authentication/keycloak.html">Keycloak</a>.</p>
 <h3 id="execution-identity">Execution Identity<a class="headerlink" href="#execution-identity" title="Permanent link">&para;</a></h3>
 <p>Every engine request an extension makes runs with the key the extension sends, whoever the caller is. With <code>user_impersonation</code> at its default <code>true</code>, <code>get_current_user()</code> names the caller, so an extension can log who asked. <code>request_write_confirmation()</code> asks the caller before a write.</p>
 <h3 id="confirmation-prompt-behavior">Confirmation Prompt Behavior<a class="headerlink" href="#confirmation-prompt-behavior" title="Permanent link">&para;</a></h3>
@@ -4117,7 +4117,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 3, 2026 15:52:30 UTC">December 3, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 4, 2026 10:24:58 UTC">December 4, 2026</span>
   </span>
 
     
