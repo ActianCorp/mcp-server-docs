@@ -1,6 +1,6 @@
 ---
 title: Authentication
-description: Enable OAuth 2.0 / OIDC authentication for the Actian MCP Server — configuration reference, user impersonation, TLS setup, and security best practices.
+description: Enable OAuth 2.0 / OIDC authentication for the Actian MCP Server: configuration reference, TLS setup, and security best practices.
 ---
 
 # Configuring OAuth 2.0 and OIDC Authentication
@@ -52,7 +52,7 @@ To enable authentication, add an `oauth` object to the `conf.json` file. The ser
 | `FASTMCP_SERVER_AUTH_CLIENT_SECRET` | Yes | OAuth client secret |
 | `FASTMCP_SERVER_AUTH_BASE_URL` | Yes | External URL of the MCP server, for example `https://<mcp-server-host>:8000`. It must start with `https://` unless `host` is `localhost`. |
 | `FASTMCP_SERVER_AUTH_AUDIENCE` | Yes | Token audience |
-| `user_impersonation` | No | Boolean. If `true` (the default setting), the server runs each query as the authenticated user using `SET SESSION AUTHORIZATION`. |
+| `user_impersonation` | Yes, for Zen | Must be `false`. Zen cannot run a query as the signed-in user. See [User Impersonation](#user-impersonation). |
 
 ### Example
 
@@ -141,46 +141,13 @@ Without an identity provider, there is no token to check. A URL that names no ta
 ## User Impersonation
 
 !!! warning "Not supported on Zen"
-    Zen does not support `SET SESSION AUTHORIZATION`, so user impersonation is unavailable. Set `user_impersonation` to `false` inside the `oauth` block. The server ignores a top-level key. JWT authentication still works; only per-user database switching is skipped. The rest of this section describes the impersonation behavior that does not apply to Zen.
+    Zen does not support `SET SESSION AUTHORIZATION`, so the server cannot run a query as the signed-in user. Set `user_impersonation` to `false` inside the `oauth` block. The server ignores a top-level key of that name.
 
-By default, the `user_impersonation` field is set to `true`. The server extracts a username from the authenticated user's JWT and runs `SET SESSION AUTHORIZATION "<username>"` before executing a database query. This ensures users only interact with data their specific database account is permitted to see.
+Every query runs as the login in `conn_string` or in the target entry, whoever signed in. That login's privileges set the limit for every user and for every [extension](../extensions/index.md#execution-identity). JWT verification, the write scope, and the approval prompt work as described on this page.
 
-Impersonation covers extension-authored tools as well as the built-in ones, so an extension is also bounded by the end user's database privileges. See [Extensions](../extensions/index.md#execution-identity).
+With `user_impersonation` set to `false`, the server still records who called. It reads a caller name from the access token's own claims, `username`, then `preferred_username`, then the prefix of `email`, and writes it to the `user` field of the [call log](../index.md#call-log). It never calls the provider's userinfo endpoint for this and never uses `sub`. Keycloak adds `preferred_username` when the `profile` scope is present, which it is by default. An Auth0 access token carries none of these claims by default, so the field stays empty for Auth0 logins.
 
-|  user_impersonation | Server |
-| :------------------- | :------- |
-| `true` (default) | Verify the `JWT` and run `SET SESSION AUTHORIZATION "<user>"` for each query. Every OAuth user needs a matching database account. |
-| `false` | Verify the `JWT` and reject unauthenticated requests. However, all approved queries will run under the shared service-account connection pool credentials. If the token carries the caller's name, the server still records it in the [call log](../index.md#call-log). |
-
-
-### Extracting Username
-
-When user impersonation is active, the server extracts the database username from the token using the following priority order:
-
-```mermaid
-%%{init: {'theme': 'default', 'themeVariables': {'fontSize': '16px', 'fontFamily': 'arial'}}}%%
-flowchart TD
-    A[Incoming Request with JWT] --> B{user_impersonation?}
-    B -- false --> C[Run query as service account]
-    B -- true --> D[Query userinfo endpoint]
-    D --> E{username claim?}
-    E -- found --> K[Use username]
-    E -- not found --> F{preferred_username?}
-    F -- found --> K
-    F -- not found --> G{email claim?}
-    G -- found --> H["Extract prefix (jdoe@example.com → jdoe)"]
-    H --> K
-    G -- not found --> I{sub claim?}
-    I -- found --> J["Sanitize sub (auth0|12345 → 12345)"]
-    J --> K
-    K --> L["SET SESSION AUTHORIZATION 'username'"]
-    L --> M[Execute query]
-```
-
-!!! tip "Provider-Specific Behavior"
-    - **Auth0**: Does not return `username` or `preferred_username` by default. The server usually falls back to the email prefix. Ensure that the database usernames match the email prefixes, for example, create database user `jdoe` for `jdoe@example.com`.
-    - **Keycloak**: Returns `preferred_username` by default when the `profile` scope is present. Create database users that match the Keycloak login names.
-    - **Either provider, when users sign in through an upstream connection**: Auth0 and Keycloak can both broker logins from Google, Microsoft Entra, SAML, or corporate single sign-on. In that case the `sub` claim carries a provider-specific ID such as `google-oauth2|12345`. The server strips the prefix and is left with `12345`, which is unlikely to match a database account. Map a usable `username` in the provider's user profile, or set `user_impersonation` to `false`.  
+With the flag left at `true`, the server resolves a database username for every token, with a userinfo lookup, that Zen never uses. In [resource-server mode](#resource-server-mode) it also rejects every token without a user claim.
 
 ## Secure Remote Deployments with HTTPS and TLS
 
@@ -319,6 +286,9 @@ By default, Node.js-based MCP clients (VS Code and Cursor) reject self-signed ce
 
     - **Mandate HTTPS**: Always use `https://` for the `BASE_URL`. Tokens sent over plain HTTP are vulnerable to interception.
 
+
+!!! danger "Restrict who can create accounts in the identity provider"
+    Any account that can sign in to the identity provider can get a token for this server. Turn off self-registration (open sign-up) in the Auth0 tenant or Keycloak realm, and create accounts only as an administrator. See [Auth0](auth0.md#turn-off-self-registration) and [Keycloak](keycloak.md#keep-self-registration-off).
 
 ## Provider Setup Guides
 

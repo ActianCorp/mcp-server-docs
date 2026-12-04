@@ -173,6 +173,11 @@ async def tag_vip(customer_id: int) -> dict:
 
 It returns `True` only on explicit approval. A decline, a timeout, or a client that cannot show the prompt all return `False`, so "proceed only if `True`" is safe. You can also use it to gate a non-SQL action, such as an external API call that changes something.
 
+!!! warning "The `description` is written to the server log"
+    The server logs the `description` you pass to `request_write_confirmation()`. It logs at `INFO` when the write is approved or declined, and at `WARNING` when the write is rejected because the prompt timed out or the client cannot show it. `details` is shown in the prompt and is not part of that log entry.
+
+    Keep customer data, personal data, and secrets out of `description`, and put what the person needs to see in `details`. If an extension already puts such data in `description`, set `log_level` to `ERROR` in `conf.json` until the extension is changed. `WARNING` is not enough, and `ERROR` also hides the server's informational messages and other warnings.
+
 ## Extension Security Controls
 
 Three controls apply to an extension whether or not you write any code for them.
@@ -188,7 +193,7 @@ For finer-grained checks, read the token's scopes with `has_scope()` or `get_cur
 Zen authenticates through the connection, so your statements run as the configured account.
 
 !!! warning "Your extension is bounded by the configured account's privileges"
-    That account needs the table privileges your extension relies on, and your extension cannot read or write anything the account could not reach directly. When impersonation is required but the user cannot be resolved, the transaction is **rejected** rather than falling back to the service account.
+    That account needs the table privileges that the extension relies on, and the extension cannot read or write anything the account could not reach directly. Zen has no per-user impersonation, so the signed-in user never changes this. See [User Impersonation](../authentication/index.md#user-impersonation).
 
 ### Confirmation Prompt Behavior
 

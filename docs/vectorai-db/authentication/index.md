@@ -224,6 +224,13 @@ docker run -p 8000:8000 \
   actian/vectorai-mcp-server:1.2.0
 ```
 
+If `conf.json` uses the embedding sidecar (`embedding.base_url` set to `http://embedding:80/v1`), deploy with the compose file from [Start Server](../index.md#start-the-server) instead. A container started on its own cannot resolve the sidecar's name. The compose file mounts the certificate and key from `SSL_CERTFILE` and `SSL_KEYFILE` to the same container paths, and `MCP_SERVER_BIND_ADDRESS=0.0.0.0` publishes the port to the network as `-p 8000:8000` does above:
+
+```bash
+CONF_FILE=./conf.json SSL_CERTFILE=/path/to/server.crt SSL_KEYFILE=/path/to/server.key \
+MCP_SERVER_BIND_ADDRESS=0.0.0.0 docker compose --profile embedding up -d
+```
+
 Reference the container paths in `conf.json`:
 ```json
 {
@@ -306,6 +313,9 @@ By default, Node.js-based MCP clients (VS Code and Cursor) reject self-signed ce
 
     - **Mandate HTTPS**: Always use `https://` for the `BASE_URL`. Tokens sent over plain HTTP are vulnerable to interception.
 
+
+!!! danger "Restrict who can create accounts in the identity provider"
+    Any account that can sign in to the identity provider can get a token for this server. Turn off self-registration (open sign-up) in the Auth0 tenant or Keycloak realm, and create accounts only as an administrator. See [Auth0](auth0.md#turn-off-self-registration) and [Keycloak](keycloak.md#keep-self-registration-off).
 
 ## Provider Setup Guides
 

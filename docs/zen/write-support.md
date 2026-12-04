@@ -81,6 +81,32 @@ The approval prompt uses the Model Context Protocol (MCP) elicitation capability
 
 To configure the `mcp:write` scope in the identity provider, see [Auth0](authentication/auth0.md) or [Keycloak](authentication/keycloak.md).
 
+## Write Details in Server Log {#write-details-in-the-server-log}
+
+!!! warning "Approved and rejected writes are logged with part of the data"
+    When the server asks a person to approve a write, it also writes a summary of the write to the server log. It logs at `INFO` when the write is approved or declined, and at `WARNING` when the write is rejected because the prompt timed out or the client cannot show it. On Zen, the summary contains data from the request:
+
+    - `execute_write_query`: the first 100 characters of the SQL statement, including any literal values.
+    - `batch_operation`: the `WHERE` clause of a batch update or delete.
+    - `orm_operation`: a preview of the statement, including the column values.
+
+    Anyone who can read the server log can read these values.
+
+**Workaround:** set `log_level` to `ERROR` in `conf.json`, then restart the server:
+
+```json
+{
+  "log_level": "ERROR"
+}
+```
+
+- `WARNING` is not enough. A write rejected because the prompt timed out, or because the client cannot show the prompt, is logged at `WARNING` with the same summary.
+- `ERROR` applies to the whole server. It also hides informational messages, such as startup and request lines, and every other warning, including the `WRITE EXECUTED WITHOUT CONFIRMATION` entries. Errors are still logged.
+- `log_level` does not turn off the [call log](index.md#call-log).
+- Do not set `write_confirmation` to `false` to avoid these entries. That removes the approval step for every write.
+
+Where writes are not needed, keep `query_mode` at `read-only`. Restrict who can read the server log, for example, with `docker logs` or in a log collection system.
+
 ## Skipping Approval Prompt {#skipping-the-approval-prompt}
 
 Some clients cannot display the approval prompt. For those deployments, set `write_confirmation` to `false` in `conf.json` to run the server's built-in write tools without asking for approval:

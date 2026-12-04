@@ -183,7 +183,7 @@ You can authorize from either the application's APIs tab or the API's Applicatio
 
 **Option A - Authorize from Application:**
 
-1. Navigate to **Applications** > **Applications** > **your app** > **APIs** tab. For example, `Actian MCP Server App`.
+1. Navigate to **Applications** > **Applications** > **your app** > **API Access** tab. For example, `Actian MCP Server App`.
 2. Select your API from the list. For example, `mcp_server` with the identifier `https://<mcp-server-host>:8000/mcp`.
 3. On the **User-Delegated Access** tab, select `mcp:write` for a single-database deployment, or the needed per-target permissions for target URLs, then select **Save**.
 4. Switch to the **Client Access** tab and select the permissions needed by client-credentials callers, then select **Save**.
@@ -202,6 +202,17 @@ After saving, the application row on the **Application Access** tab shows a gree
 
 !!! note "This is not the same as granting the scope to a user"
     Authorizing the application means it is *allowed to request* the selected permissions. It does not mean that any particular user's token carries them. With **Enable RBAC** on, you must also grant the user's `mcp:write` or per-target permissions through a role. A grant appears in the token only when you authorize the application and assign the permission to the user.
+
+
+## Turn Off Self-Registration {#turn-off-self-registration}
+
+Do this step for all deployments, also when you do not use user impersonation. While sign-ups are allowed, anyone who reaches the Auth0 login page can create an account with any email address and get a token for this server. With user impersonation, the email address can also select an existing database user. See [User Impersonation](index.md#user-impersonation).
+
+1. Navigate to **Authentication** > **Database** and select the connection that the application uses, for example, `Username-Password-Authentication`.
+2. Turn on **Disable Sign Ups**.
+3. Navigate to **Applications** > **Applications** > **your app** > **Connections** tab. Turn off every social or enterprise connection, such as Google, that lets people outside the organization sign in.
+
+Create accounts yourself, as an administrator.
 
 
 ## Step 4: Create Auth0 Users (If Using User Impersonation)
