@@ -314,6 +314,9 @@ By default, Node.js-based MCP clients (VS Code and Cursor) reject self-signed ce
     - **Mandate HTTPS**: Always use `https://` for the `BASE_URL`. Tokens sent over plain HTTP are vulnerable to interception.
 
 
+!!! danger "Restrict who can create accounts in the identity provider"
+    Any account that can sign in to the identity provider can get a token for this server. Turn off self-registration (open sign-up) in the Auth0 tenant or Keycloak realm, and create accounts only as an administrator. See [Auth0](auth0.md#turn-off-self-registration) and [Keycloak](keycloak.md#keep-self-registration-off).
+
 ## Provider Setup Guides
 
 Choose your identity provider for step-by-step setup instructions:

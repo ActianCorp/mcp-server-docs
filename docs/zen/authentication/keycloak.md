@@ -245,6 +245,15 @@ A server that [serves several databases](../multi-target.md) in [resource-server
 
 A `write` grant implies `read`. The server refuses a token without the grant for a URL with `403 insufficient_scope`. The `WWW-Authenticate` header names the grant to request. See [Per-Target Scopes](index.md#per-target-scopes).
 
+## Keep Self-Registration Off {#keep-self-registration-off}
+
+Only an administrator must create accounts in the realm. Do this step for all deployments.
+
+1. Navigate to **Realm settings** > **Login** tab.
+2. Make sure **User registration** is off. When it is on, the login page offers a registration link, and anyone who reaches it can create an account.
+3. If you add **Identity providers** for brokered sign-in, Keycloak creates an account the first time someone signs in through one. Add only providers whose users should reach this server.
+
+
 ## Step 6: Create Keycloak Users
 
 !!! warning "No matching Zen account"
@@ -298,6 +307,40 @@ For TLS setup details (certificate generation, Docker deployment, trusting self-
 
 For security best practices (file permissions, `.gitignore`, secrets management), see [Security Best Practices](index.md#security-best-practices).
 
+
+## Trust Keycloak Certificate {#trust-the-keycloak-certificate}
+
+Skip this step if Keycloak is served over HTTP, or over HTTPS with a certificate from a public certificate authority (CA).
+
+The server connects to Keycloak to read its discovery document and signing keys. If Keycloak's certificate is self-signed or issued by a private CA, the container does not trust it, and these connections fail with a certificate verification error such as `CERTIFICATE_VERIFY_FAILED`. Mount the CA certificate, in PEM format, into the container, and set `SSL_CERT_FILE` to its path in the container:
+
+```bash
+docker run -p 8000:8000 \
+  -e SSL_CERT_FILE=/app/keycloak.crt \
+  -v /path/to/keycloak-ca.crt:/app/keycloak.crt:ro \
+  -v /path/to/conf.json:/app/conf.json:ro \
+  -v /path/to/server.crt:/app/server.crt:ro \
+  -v /path/to/server.key:/app/server.key:ro \
+  actian/zen-mcp-server:1.2.0
+```
+
+With Docker Compose, add the same setting and mount to the server's service:
+
+```yaml
+    environment:
+      SSL_CERT_FILE: /app/keycloak.crt
+    volumes:
+      - /path/to/keycloak-ca.crt:/app/keycloak.crt:ro
+```
+
+!!! warning "`SSL_CERT_FILE` replaces the default list of trusted CAs"
+    While `SSL_CERT_FILE` is set, the server trusts only the certificates in that file for its HTTPS connections. If the server also connects to a service with a publicly issued certificate, for example a service that an extension calls, add Keycloak's CA certificate to a copy of your system's CA bundle and mount that file instead:
+
+    ```bash
+    cat /etc/ssl/certs/ca-certificates.crt keycloak-ca.crt > mcp-ca-bundle.crt
+    ```
+
+    The location of the system bundle depends on the operating system. `/etc/ssl/certs/ca-certificates.crt` is the location on Debian and Ubuntu.
 
 ## Verify Setup End-to-End {#verify-end-to-end}
 
@@ -391,6 +434,5 @@ Keycloak tokens have a configurable lifetime:
 |---|---|
 | **Development** | Enable direct access grants for `curl`-based testing. |
 | **Staging / Production** | Deploy Keycloak behind HTTPS. Always use HTTPS for `CONFIG_URL`, `BASE_URL`, and callback URLs. Use a strong `CLIENT_SECRET`. **Disable direct access grants**. Change default admin credentials. |
-
 
 
