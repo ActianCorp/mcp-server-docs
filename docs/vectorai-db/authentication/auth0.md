@@ -169,7 +169,7 @@ You can authorize from either the application's APIs tab or the API's Applicatio
 
 **Option A - Authorize from Application:**
 
-1. Navigate to **Applications** > **Applications** > **your app** > **APIs** tab. For example, `Actian MCP Server App`.
+1. Navigate to **Applications** > **Applications** > **your app** > **API Access** tab. For example, `Actian MCP Server App`.
 2. Select your API from the list. For example, `mcp_server` with the identifier `https://<mcp-server-host>:8000/mcp`.
 3. On the **User-Delegated Access** tab, select `mcp:write` from the permission checklist (or **Select: All**), then select **Save**.
 4. Switch to the **Client Access** tab, select `mcp:write` from its own permission checklist the same way, then select **Save**.
@@ -188,6 +188,17 @@ After saving, the application row on the **Application Access** tab shows a gree
 
 !!! note "This is not the same as granting the scope to a user"
     Authorizing the application here means it is *allowed to request* `mcp:write`. It does not mean that any particular user's token carries it. With **Enable RBAC** on (required in [Step 1.1](#step-11-add-the-write-scope-read-write-deployments-only)), a user's token includes `mcp:write` only when that user holds it through a role. That is a separate, per-user assignment in [Step 4.2](#step-42-grant-the-write-scope-read-write-deployments-only). Both steps are required for read-write deployments.
+
+
+## Turn Off Self-Registration {#turn-off-self-registration}
+
+Do this step for all deployments. While sign-ups are allowed, anyone who reaches the Auth0 login page can create an account with any email address and get a token for this server.
+
+1. Navigate to **Authentication** > **Database** and select the connection that the application uses, for example, `Username-Password-Authentication`.
+2. Turn on **Disable Sign Ups**.
+3. Navigate to **Applications** > **Applications** > **your app** > **Connections** tab. Turn off every social or enterprise connection, such as Google, that lets people outside the organization sign in.
+
+Create accounts yourself, as an administrator.
 
 
 ## Step 4: Create Auth0 Users
@@ -280,6 +291,8 @@ Users without this role can still read. Their tokens do not carry `mcp:write`, s
 
 !!! note
     `vectorai.url` is the engine's address as the container sees it: the Docker host's name or IP (`host.docker.internal` on Docker Desktop), or the engine container's network alias. Do not use `localhost` or `127.0.0.1`, which refer to the container itself. The `embedding` and `collections` blocks are described on the [overview](../index.md).
+
+    `embedding.base_url` in this example is the address of the compose sidecar. A container started with a plain `docker run` cannot resolve `embedding`: deploy with the compose file ([Step 3](index.md#step-3-deploy-the-docker)), or point `base_url` at an endpoint the container can reach, such as `http://host.docker.internal:11434/v1` for Ollama on the host.
 
 For TLS setup details (certificate generation, Docker deployment, trusting self-signed certs), see [HTTPS / TLS for Remote Deployments](index.md#secure-remote-deployments-with-https-and-tls).
 

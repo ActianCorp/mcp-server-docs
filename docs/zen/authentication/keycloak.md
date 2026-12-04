@@ -7,7 +7,7 @@ description: Step-by-step guide to configure Keycloak as the OAuth identity prov
 
 This guide describes the creation and configuration of a Keycloak Realm, Client, and Audience Mapper. It enables the Actian MCP Server to authenticate users through OAuth 2.0 and OpenID Connect (OIDC). 
 
-By the completion of this guide, you will have obtained the values that are required to populate the `oauth` block in the `conf.json` file. For the full configuration reference and shared concepts such as TLS, user impersonation, and security practices, see  [Authentication Overview](index.md).
+By the completion of this guide, you will have obtained the values that are required to populate the `oauth` block in the `conf.json` file. For the full configuration reference and shared concepts such as TLS and security practices, see [Authentication Overview](index.md).
 
 !!! info "Generic OIDC provider"
     FastMCP uses a generic OIDC provider. While there is no dedicated Keycloak class, the server uses the `OIDCProxy` provider, which is compatible with any OIDC-compliant identity provider.
@@ -24,11 +24,10 @@ The checklist below is the whole procedure in brief. Use it if you are already f
     !!! warning
         If you skip this step, the MCP Server rejects tokens with `audience mismatch`.
 
-4. **(Optional)** Add a **sub override mapper** to the `sub` claim containing the username instead of a UUID.
-5. **Create an `mcp:write` client scope** and attach it to the client as **Optional**, if `query_mode` is `read-write`. See [Step 5](#step-5-add-the-write-scope-read-write-deployments-only).
-6. **Create users** in the realm, if using `user_impersonation: true`.
-7. **Fill `conf.json`** file with the values from [Step 1](#step-1-create-a-keycloak-realm) to [Step 3](#step-3-add-the-audience-mapper-required).
-8. **Start the server** with `--transport sse`or `http` / `streamable-http`.
+4. **Create an `mcp:write` client scope** and attach it to the client as **Optional**, if `query_mode` is `read-write`. See [Step 5](#step-5-add-the-write-scope-read-write-deployments-only).
+5. **Create users** in the realm. They need no Zen account.
+6. **Fill `conf.json`** file with the values from [Step 1](#step-1-create-a-keycloak-realm) to [Step 3](#step-3-add-the-audience-mapper-required).
+7. **Start the server** with `--transport sse`or `http` / `streamable-http`.
 
 
 ## Prerequisites
@@ -179,43 +178,7 @@ Expected output:
 
 ## Step 4 (Optional): Add Sub Override Mapper {#step-4-optional-add-the-sub-override-mapper}
 
-By default, Keycloak sets the `sub` claim to a UUID. You can override it to contain the login name for easier `user_impersonation` mapping.
-
-1. Navigate to **Clients** > your client > **Client scopes** tab.
-2. Select the **`actian-mcp-dedicated`** link.
-3. Select **Configure a new mapper** > **User Property**.
-4. Configure the following fields:
-
-    | Field | Value | Notes |
-    |-------|-------|-------|
-    | **Name** | `sub-override` | Acts as a label |
-    | **Property** | `username` | Maps the login name |
-    | **Token Claim Name** | `sub` | Overwrites the standard `sub` field |
-    | **Claim JSON Type** | `String` | NA |
-    | **Add to ID token** | `On` | NA |
-    | **Add to access token** | `On` | NA |
-
-5. Select **Save**.
-
-### Verification
-
-After adding the mapper, the token contains the following:
-
-```json
-{
-  "sub": "jdoe",
-  "iss": "http://<keycloak-host>:8080/realms/actian-mcp",
-  "aud": ["realm-management", "account", "actian-mcp"],
-  "preferred_username": "jdoe",
-  "scope": "openid email profile"
-}
-```
-
-!!! warning "OIDC spec trade-off"
-    The OIDC spec expects `sub` to be a stable, unique identifier (like a UUID). It is acceptable to override it with a username for internal tools like the MCP Server, but if a user renames their account, database permissions tied to the old name will break.
-
-!!! tip "Alternative: use preferred_username"
-    Instead of overriding `sub`, you can rely on the `preferred_username` claim (included by default when the `profile` scope is present). The MCP server's username extraction priority uses `preferred_username` before `sub`, so it works automatically without any mapper changes.
+Not needed on Zen. On other databases this mapper puts the login name into the `sub` claim so that impersonation can map it to a database user. Zen never reads `sub`. The call log takes the caller name from `preferred_username`, which Keycloak adds to the token when the `profile` scope is present. That scope is present by default.
 
 
 ## Step 5: Add Write Scope (Read-Write Deployments Only) {#step-5-add-the-write-scope-read-write-deployments-only}
@@ -252,10 +215,10 @@ When `query_mode` is `read-write`, the server requests `mcp:write` and rejects a
 
 In Keycloak a client scope is attached to a **client**, not to a user. Any user who authenticates through this client and requests `scope=openid mcp:write` receives it. Keycloak roles do not change that, because the server authorizes writes from the token's `scope` claim rather than from roles.
 
-!!! important "Restrict writes per user in the database, not in Keycloak"
-    Keycloak cannot limit an optional client scope to particular users, so do not rely on it to decide who may write. Because `user_impersonation` runs each statement as the authenticated user, the effective control is the privileges you grant that user in the database. Grant `INSERT`, `UPDATE`, and `DELETE` only to the accounts that should have them, and leave the others with `SELECT`. A user who obtains `mcp:write` still cannot change a table they hold no write privilege on.
+!!! important "Keycloak cannot withhold the scope per user"
+    Keycloak cannot limit an optional client scope to particular users, so do not rely on it to decide who may write. On Zen every statement runs as the login in `conn_string` or in the target entry, whoever signed in, so database privileges cannot tell users apart either. If some users must not write, give them a separate Keycloak client without `mcp:write`, or point them at a [read-only persona](../multi-target.md#read-only-personas) of the database.
 
-    This differs from Auth0, where the permission is assigned through a role and users without that role cannot obtain it at all. If you need the scope itself withheld per user, use a separate Keycloak client for read-only callers and attach `mcp:write` only to the client used by writers.
+    This differs from Auth0, where the permission is assigned through a role and users without that role cannot obtain it at all.
 
 ### Verification
 
@@ -268,8 +231,8 @@ curl -s https://<keycloak-host>:8443/realms/actian-mcp/.well-known/openid-config
 
 The output contains `mcp:write`. Then, on the client's **Client scopes** tab, confirm `mcp:write` is listed with the **Optional** assigned type.
 
-!!! warning "The database still decides what a user can change"
-    The `mcp:write` scope permits write statements in general. It does not grant table privileges. With `user_impersonation` enabled, each write also runs as that user's own database account, so grant the matching `INSERT`, `UPDATE`, and `DELETE` privileges in the database as well. See [Creating the Matching Database User](#creating-the-matching-database-user).
+!!! warning "The database still decides what can change"
+    The `mcp:write` scope permits write statements in general. It does not grant table privileges. Every write runs as the login in `conn_string` or in the target entry, so that login's `INSERT`, `UPDATE`, and `DELETE` privileges set the limit for every user.
 
 
 ### Step 5.3: Per-Target Scopes (Resource-Server Mode)
@@ -282,12 +245,21 @@ A server that [serves several databases](../multi-target.md) in [resource-server
 
 A `write` grant implies `read`. The server refuses a token without the grant for a URL with `403 insufficient_scope`. The `WWW-Authenticate` header names the grant to request. See [Per-Target Scopes](index.md#per-target-scopes).
 
-## Step 6: Create Keycloak Users (If Using User Impersonation)
+## Keep Self-Registration Off {#keep-self-registration-off}
 
-!!! warning "Not applicable to Zen"
-    Zen does not support `SET SESSION AUTHORIZATION`, so user impersonation is unavailable and `user_impersonation` must be `false`. Skip this step. See [User Impersonation](index.md#user-impersonation).
+Only an administrator must create accounts in the realm. Do this step for all deployments.
 
-People still sign in as Keycloak users. Create them as in any realm (**Users** > **Add user**, then **Credentials** > **Set password**). They need no matching Zen account. Every URL connects to Zen as the login in its target entry or `conn_string`. The server records the token's `preferred_username` in the [call log](../index.md#call-log) only. Keycloak adds `preferred_username` to the token when the `profile` scope is present. That scope is present by default.
+1. Navigate to **Realm settings** > **Login** tab.
+2. Make sure **User registration** is off. When it is on, the login page offers a registration link, and anyone who reaches it can create an account.
+3. If you add **Identity providers** for brokered sign-in, Keycloak creates an account the first time someone signs in through one. Add only providers whose users should reach this server.
+
+
+## Step 6: Create Keycloak Users
+
+!!! warning "No matching Zen account"
+    Zen does not support `SET SESSION AUTHORIZATION`, so the server cannot run a query as the signed-in user. Keep `user_impersonation` at `false`. See [User Impersonation](index.md#user-impersonation).
+
+People sign in as Keycloak users. Create them as in any realm (**Users** > **Add user**, then **Credentials** > **Set password**). They need no Zen account. Every URL connects to Zen as the login in its target entry or `conn_string`, so that login's table privileges bound what any user can read or change. The server records the token's `preferred_username` in the [call log](../index.md#call-log) only. Keycloak adds `preferred_username` to the token when the `profile` scope is present. That scope is present by default.
 
 
 ## Step 7: Assemble Final Configuration {#step-7-assemble-the-final-configuration}
@@ -336,6 +308,40 @@ For TLS setup details (certificate generation, Docker deployment, trusting self-
 For security best practices (file permissions, `.gitignore`, secrets management), see [Security Best Practices](index.md#security-best-practices).
 
 
+## Trust Keycloak Certificate {#trust-the-keycloak-certificate}
+
+Skip this step if Keycloak is served over HTTP, or over HTTPS with a certificate from a public certificate authority (CA).
+
+The server connects to Keycloak to read its discovery document and signing keys. If Keycloak's certificate is self-signed or issued by a private CA, the container does not trust it, and these connections fail with a certificate verification error such as `CERTIFICATE_VERIFY_FAILED`. Mount the CA certificate, in PEM format, into the container, and set `SSL_CERT_FILE` to its path in the container:
+
+```bash
+docker run -p 8000:8000 \
+  -e SSL_CERT_FILE=/app/keycloak.crt \
+  -v /path/to/keycloak-ca.crt:/app/keycloak.crt:ro \
+  -v /path/to/conf.json:/app/conf.json:ro \
+  -v /path/to/server.crt:/app/server.crt:ro \
+  -v /path/to/server.key:/app/server.key:ro \
+  actian/zen-mcp-server:1.2.0
+```
+
+With Docker Compose, add the same setting and mount to the server's service:
+
+```yaml
+    environment:
+      SSL_CERT_FILE: /app/keycloak.crt
+    volumes:
+      - /path/to/keycloak-ca.crt:/app/keycloak.crt:ro
+```
+
+!!! warning "`SSL_CERT_FILE` replaces the default list of trusted CAs"
+    While `SSL_CERT_FILE` is set, the server trusts only the certificates in that file for its HTTPS connections. If the server also connects to a service with a publicly issued certificate, for example, a service that an extension calls, add Keycloak's CA certificate to a copy of the system's CA bundle and mount that file instead:
+
+    ```bash
+    cat /etc/ssl/certs/ca-certificates.crt keycloak-ca.crt > mcp-ca-bundle.crt
+    ```
+
+    The location of the system bundle depends on the operating system. `/etc/ssl/certs/ca-certificates.crt` is the location on Debian and Ubuntu.
+
 ## Verify Setup End-to-End {#verify-end-to-end}
 
 After starting the MCP server container with OAuth configured:
@@ -344,7 +350,7 @@ After starting the MCP server container with OAuth configured:
 2. You are **redirected to the Keycloak login page**.
 3. Log in with a Keycloak user, for example, `jdoe`.
 4. After logging in, Keycloak redirects you back to the MCP server with a valid token.
-5. Check server logs for `Stored database username: jdoe` to confirm user impersonation is active.
+5. Call `execute_query` with any `SELECT`. The server log shows `Request from authenticated user: jdoe`, and the `call_log` line for the call carries `"user": "jdoe"`.
 
 
 ## Troubleshooting
@@ -373,8 +379,7 @@ curl -s -X POST \
 Decode the `access_token` at [jwt.io](https://jwt.io) and verify the following:
 
 - `aud` contains Client ID, for example, `actian-mcp`.
-- `sub` contains the username (if you added the sub override mapper) or a UUID.
-- `preferred_username` contains the login name.
+- `preferred_username` contains the login name. The server records it in the call log. `sub` is a UUID and is not used.
 
 ### Common Errors
 
@@ -384,7 +389,6 @@ Decode the `access_token` at [jwt.io](https://jwt.io) and verify the following:
 | `invalid_client` | Wrong `client_id` or `client_secret`. | Re-copy from Clients > Credentials tab. |
 | `invalid_grant` | Wrong username/password, or user disabled. | Check user exists and is enabled. |
 | `KeyError` on startup (for example, `CLIENT_SECRET`) | Some OAuth fields are present but others missing. | Provide **all** required fields or remove `oauth` entirely. |
-| `Could not extract username` | No usable username claim in token. | Add sub-override mapper ([Step 4](#step-4-optional-add-the-sub-override-mapper)). Ensure `preferred_username` is present or set `user_impersonation: false`. |
 | `unauthorized` / 401 on every request | OAuth misconfigured or token expired. | Check server logs and verify the OIDC discovery URL is reachable. |
 | `Client not enabled` / `Realm not found` | Realm or client is disabled. | Ensure both  Realm and client are enabled in the Admin console. |
 | `ValueError: Issuer URL must be HTTPS` | OAuth without TLS configured. | Add `ssl_certfile`/`ssl_keyfile` and use `https://` for `BASE_URL`. |
@@ -392,7 +396,7 @@ Decode the `access_token` at [jwt.io](https://jwt.io) and verify the following:
 | `ssl.SSLError: PEM lib` | Missing certificate/key environment variables before Docker starts. | Mount certificate/key as volumes when starting the container (see [Docker deployment](index.md#step-3-deploy-the-docker)). |
 | `ERR_TLS_CERT_ALTNAME_INVALID` | Certificate missing SAN. | Regenerate with `-addext "subjectAltName=IP:<ip>"`. |
 | `TypeError: fetch failed` (VS Code) | Self-signed certificate not trusted by `Node.js`. | Trust certificate and set `NODE_EXTRA_CA_CERTS`. |
-| Token validation behaves unexpectedly | OIDC endpoint is unreachable at startup. | The server falls back to default verification without `TokenCapturingJWTVerifier` - `user_impersonation` does not work even though the server appears to be running. Restart after the endpoint is accessible. |
+| Token validation behaves unexpectedly | OIDC endpoint is unreachable at startup. | The server falls back to default verification without `TokenCapturingJWTVerifier` even though it appears to be running. Restart after the endpoint is accessible. |
 
 ### Token Expiration
 
@@ -430,6 +434,5 @@ Keycloak tokens have a configurable lifetime:
 |---|---|
 | **Development** | Enable direct access grants for `curl`-based testing. |
 | **Staging / Production** | Deploy Keycloak behind HTTPS. Always use HTTPS for `CONFIG_URL`, `BASE_URL`, and callback URLs. Use a strong `CLIENT_SECRET`. **Disable direct access grants**. Change default admin credentials. |
-
 
 

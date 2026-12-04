@@ -7,7 +7,7 @@ description: Step-by-step guide to configure Auth0 as the OAuth identity provide
 
 Set up an Auth0 application and API to enable OAuth 2.0 and OpenID Connect (OIDC) authentication for your Actian MCP Server. After you complete these steps, you can see the credentials required for the `oauth` block in the `conf.json` configuration file.
 
-For details on shared security concepts like TLS and user impersonation, see [Authentication Overview](index.md).
+For the configuration reference, TLS setup, and what the server records about the signed-in user, see [Authentication Overview](index.md).
 
 
 !!! info "Reference"
@@ -27,7 +27,7 @@ The checklist below is the whole procedure in brief. Use it if you are already f
 
 4. **Enable Authorization Code Grant:** In **Advanced Settings** > **Grant Types**, select **Authorization Code**.
 5. **Set Callback URLs:** Add `<BASE_URL>/auth/callback` to **Allowed Callback URLs**.
-6. **Add the write scope**, if `query_mode` is `read-write`: define the `mcp:write` permission on the API, enable both **RBAC Settings** toggles, then grant it to users through a role. See [Step 1.1](#step-11-add-the-write-scope-read-write-deployments-only) and [Step 4.3](#step-43-grant-the-write-scope-read-write-deployments-only).
+6. **Add the write scope**, if `query_mode` is `read-write`: define the `mcp:write` permission on the API, enable both **RBAC Settings** toggles, then grant it to users through a role. See [Step 1.1](#step-11-add-the-write-scope-read-write-deployments-only) and [Step 4.1](#step-43-grant-the-write-scope-read-write-deployments-only).
 7. **Update Configuration:** Add your Auth0 domain and credentials to `conf.json`.
 8. **Start the server:** Launch the server using the `--transport sse` or `http` / `streamable-http` flag.
 
@@ -87,7 +87,7 @@ When `query_mode` is `read-write`, the server requests `mcp:write` and rejects a
 5. Select **Save**.
 
 !!! note "Defining the permission does not grant it"
-    At this point `mcp:write` exists on the API, but no user holds it yet. Assign it to users through a role in [Step 4.3](#step-43-grant-the-write-scope-read-write-deployments-only).
+    At this point `mcp:write` exists on the API, but no user holds it yet. Assign it to users through a role in [Step 4.1](#step-43-grant-the-write-scope-read-write-deployments-only).
 
 
 ## Step 2: Create an Auth0 Application
@@ -169,7 +169,7 @@ You can authorize from either the application's APIs tab or the API's Applicatio
 
 **Option A - Authorize from Application:**
 
-1. Navigate to **Applications** > **Applications** > **your app** > **APIs** tab. For example, `Actian MCP Server App`.
+1. Navigate to **Applications** > **Applications** > **your app** > **API Access** tab. For example, `Actian MCP Server App`.
 2. Select your API from the list. For example, `mcp_server` with the identifier `https://<mcp-server-host>:8000/mcp`.
 3. On the **User-Delegated Access** tab, select `mcp:write` from the permission checklist (or **Select: All**), then select **Save**.
 4. Switch to the **Client Access** tab, select `mcp:write` from its own permission checklist the same way, then select **Save**.
@@ -183,62 +183,34 @@ You can authorize from either the application's APIs tab or the API's Applicatio
 
 After saving, the application row on the **Application Access** tab shows a green checkmark and "1 / 1 permissions granted" under both **User-Delegated Access** and **Client Access**.
 
-!!! important "User-Delegated Access is required for user impersonation"
-    If you plan to use `user_impersonation: true`, the application must be authorized for **User-Delegated Access**. Without it, Auth0 will not issue tokens with user identity claims (email, sub) during the Authorization Code flow, and the MCP server will not be able to extract a database username.
+!!! important "User-Delegated Access is required"
+    The browser login runs the Authorization Code flow, which issues tokens on behalf of the signed-in user. That needs **User-Delegated Access**. Without it, Auth0 does not issue user tokens during that flow.
 
 !!! note "This is not the same as granting the scope to a user"
-    Authorizing the application here means it is *allowed to request* `mcp:write` — not that any particular user's token will carry it. With **Enable RBAC** on (required in [Step 1.1](#step-11-add-the-write-scope-read-write-deployments-only)), whether a specific user's token actually includes `mcp:write` depends on that user holding it through a role, which is a separate, per-user assignment in [Step 4.3](#step-43-grant-the-write-scope-read-write-deployments-only). Both steps are required for read-write deployments.
+    Authorizing the application here means it is *allowed to request* `mcp:write`, not that any particular user's token will carry it. With **Enable RBAC** on (required in [Step 1.1](#step-11-add-the-write-scope-read-write-deployments-only)), whether a specific user's token actually includes `mcp:write` depends on that user holding it through a role, which is a separate, per-user assignment in [Step 4.1](#step-43-grant-the-write-scope-read-write-deployments-only). Both steps are required for read-write deployments.
 
 
-## Step 4: Create Auth0 Users (If Using User Impersonation)
+## Turn Off Self-Registration {#turn-off-self-registration}
 
-!!! warning "Not applicable to Zen"
-    Zen does not support `SET SESSION AUTHORIZATION`, so user impersonation is unavailable and `user_impersonation` must be `false`. Skip this step. See [User Impersonation](index.md#user-impersonation).
+Do this step for all deployments. While sign-ups are allowed, anyone who reaches the Auth0 login page can create an account with any email address and get a token for this server.
 
-If `user_impersonation` is `true`, the authenticated user's identity is forwarded to the database through `SET SESSION AUTHORIZATION`. Each Auth0 user must have a matching database account. For more information, see [User Impersonation](index.md#user-impersonation).
+1. Navigate to **Authentication** > **Database** and select the connection that the application uses, for example, `Username-Password-Authentication`.
+2. Turn on **Disable Sign Ups**.
+3. Navigate to **Applications** > **Applications** > **your app** > **Connections** tab. Turn off every social or enterprise connection, such as Google, that lets people outside the organization sign in.
 
-### Step 4.1: Create User in Auth0 {#step-41-create-the-user-in-auth0}
+Create accounts yourself, as an administrator.
 
-1. In the Auth0 Dashboard, navigate to **User Management** > **Users**.
-2. Select **+ Create User**.
-3. Enter the values for the following fields:
 
-     | Field | Value | Notes |
-     |-------|-------|-------|
-     | **Email** | `jdoe@example.com` | Value before `@` (`jdoe`) becomes the database username |
-     | **Password** | A secure password | Used for Auth0 login |
-     | **Connection** | `Username-Password-Authentication` | Default database connection |
+## Step 4: Create Auth0 Users
 
-4. Select **Create**.
+!!! warning "No matching Zen account"
+    Zen does not support `SET SESSION AUTHORIZATION`, so the server cannot run a query as the signed-in user. Keep `user_impersonation` at `false`. See [User Impersonation](index.md#user-impersonation).
 
-!!! important "Database username = email prefix"
-    The MCP server extracts the database username from the **email prefix** (the value before `@`). For example, `jdoe@example.com` > `jdoe`. Ensure the email prefix exactly matches the database account name.
+People sign in as Auth0 users. Create them in **User Management** > **Users** > **+ Create User** with an email, a password, and the `Username-Password-Authentication` connection, or let an upstream connection such as Google, Microsoft Entra, or SAML provide them. They need no Zen account. Every query runs as the login in `conn_string` or in the target entry, so that login's table privileges bound what any user can read or change.
 
-    **Auth0 default behaviour**: Auth0's userinfo endpoint does not return a `username` or `preferred_username` claim by default. In practice, the server uses the **email prefix** as the database username. Always create database users to match this email prefix.
+The server records a caller name in the [call log](../index.md#call-log) only when the access token carries a `username`, `preferred_username`, or `email` claim. An Auth0 access token carries none of these by default, so the `user` field of the call log stays empty for Auth0 logins. The server never uses the `sub` claim as a name.
 
-!!! note "Case sensitivity"
-    If the database is case-sensitive, for example, `jdoe` ≠ `Jdoe`, ensure the email prefix exactly matches the database account name.
-
-### Step 4.2: Create Matching Database User {#step-42-create-the-matching-database-user}
-
-Auth0 handles authentication, but the Actian database still needs the user to exist for impersonation to work:
-
-```sql
--- Create the user account (no DB password needed — Auth0 handles authentication)
-CREATE USER jdoe;
-
--- Grant access to the database
-GRANT ACCESS ON DATABASE mydb TO jdoe;
-
--- Grant the necessary table permissions (adjust per your schema)
-GRANT SELECT ON TABLE orders TO jdoe;
-GRANT SELECT ON TABLE products TO jdoe;
-```
-
-!!! note "Federated identity caveat"
-    If users sign in through Google, Microsoft Entra, SAML, or corporate SSO through Auth0, the `sub` claim looks like `google-oauth2|12345`. The server removes the provider prefix, leaving `12345`, which is unlikely to match a database account. For SSO setups, set `user_impersonation` to `false` unless you can ensure the Auth0 user profile contains a matching username.
-
-### Step 4.3: Grant Write Scope (Read-Write Deployments Only) {#step-43-grant-the-write-scope-read-write-deployments-only}
+### Step 4.1: Grant Write Scope (Read-Write Deployments Only) {#step-43-grant-the-write-scope-read-write-deployments-only}
 
 Skip this step if `query_mode` is `read-only`.
 
@@ -252,8 +224,8 @@ Defining `mcp:write` on the API in [Step 1.1](#step-11-add-the-write-scope-read-
 
 Users without this role can still read. Their tokens do not carry `mcp:write`, so the server rejects their writes. Because the permission is granted per user, a user cannot obtain the scope by asking for it. Keycloak works differently, so if you also run Keycloak, see [which users can obtain the scope](keycloak.md#user-eligibility) there.
 
-!!! warning "The database still decides what a user can change"
-    The `mcp:write` scope permits write statements in general. It does not grant table privileges. With `user_impersonation` enabled, each write also runs as that user's own database account, so grant the matching `INSERT`, `UPDATE`, and `DELETE` privileges in the database as well. See [Step 4.2](#step-42-create-the-matching-database-user).
+!!! warning "The database still decides what can change"
+    The `mcp:write` scope permits write statements in general. It does not grant table privileges. Every write runs as the login in `conn_string` or in the target entry, so that login's `INSERT`, `UPDATE`, and `DELETE` privileges set the limit for every user.
 
 
 ## Step 5: Assemble Final Configuration {#step-5-assemble-the-final-configuration}
@@ -311,9 +283,9 @@ After starting the MCP server container with OAuth configured:
 
 1. Open a browser and navigate to your server's `/mcp` endpoint, for example, `https://<your-server-host>:8000/mcp`.
 2. You should be **redirected to the Auth0 login page**.
-3. Log in with an Auth0 user, for example, the user you created in [Step 4](#step-4-create-auth0-users-if-using-user-impersonation).
+3. Log in with an Auth0 user from [Step 4](#step-4-create-auth0-users).
 4. After logging in, Auth0 redirects you back to the MCP server with a valid token.
-5. Check the server logs for `Stored database username: <username>` to confirm user impersonation is active.
+5. Call a tool, for example, `list_tables`. A result means the server accepted the token. The server log shows one `call_log` line for the call; its `user` field is empty for an Auth0 login. See [Step 4](#step-4-create-auth0-users).
 
 
 ## Troubleshooting
@@ -337,7 +309,6 @@ You should see `issuer`, `authorization_endpoint`, `token_endpoint`, `jwks_uri`,
 | `audience mismatch` | `FASTMCP_SERVER_AUTH_AUDIENCE` does not match the API Identifier. | Ensure they are identical strings. |
 | `invalid_client` | Wrong `client_id` or `client_secret`. | Re-copy from Application > Settings. |
 | `KeyError` on startup (for example, `CLIENT_SECRET`). | Some OAuth fields are present but others missing. | Provide **all** required fields or remove `oauth` entirely. |
-| `Could not extract username` | Token lacks `username`, `preferred_username`, or `email`. | Add email/profile scopes or set `user_impersonation: false`. |
 | `unauthorized` / 401 on every request | OAuth misconfigured or token expired. | Check server logs and verify OIDC discovery URL is reachable. |
 | `redirect_uri_mismatch` | Callback URL does not match `<BASE_URL>/auth/callback`. | Fix **Allowed Callback URLs** in Auth0 - scheme, host, and port must match exactly. |
 | `ValueError: Issuer URL must be HTTPS` | OAuth without TLS configured. | Add `ssl_certfile`/`ssl_keyfile` and use `https://` for `BASE_URL`. |

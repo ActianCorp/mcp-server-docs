@@ -49,6 +49,31 @@ A declined prompt, a prompt not answered within 60 seconds, or a client that can
 !!! note "Text leaves the server before the prompt"
     The dimension check needs the vector, so the text goes to the embedding provider before the approval prompt. With `openai` or `gemini` on a hosted endpoint, the text leaves the host even if the user declines the write. A sidecar through `embedding.base_url` keeps the text on the network. The `none` and `dev-hash` providers send nothing.
 
+## Write Details in Server Log {#write-details-in-the-server-log}
+
+!!! warning "Approved and rejected writes are logged with part of the text"
+    When the server asks a person to approve a write, it also writes a summary of the write to the server log. It logs at `INFO` when the write is approved or declined, and at `WARNING` when the write is rejected because the prompt timed out or the client cannot show it. The summary contains part of the text being stored:
+
+    - `store`: the collection name and up to the first 120 characters of the text.
+    - `store_batch`: the first 60 characters of each text, and a summary of its metadata.
+
+    Anyone who can read the server log can read this text.
+
+**Workaround:** set `log_level` to `ERROR` in `conf.json`, then restart the server:
+
+```json
+{
+  "log_level": "ERROR"
+}
+```
+
+- `WARNING` is not enough. A write rejected because the prompt timed out, or because the client cannot show the prompt, is logged at `WARNING` with the same summary.
+- `ERROR` applies to the whole server. It also hides informational messages, such as startup and request lines, and every other warning, including the `WRITE EXECUTED WITHOUT CONFIRMATION` entries. Errors are still logged.
+- `log_level` does not turn off the [call log](index.md#call-log).
+- Do not set `write_confirmation` to `false` to avoid these entries. That removes the approval step for every write.
+
+Where writes are not needed, keep `query_mode` at `read-only`. Restrict who can read the server log, for example, with `docker logs` or in a log collection system.
+
 ## Skipping Approval Prompt {#skipping-the-approval-prompt}
 
 For clients that cannot show an approval prompt, set `write_confirmation` to `false` in `conf.json`. The write tools then run without asking, and the server logs every such write as `WRITE EXECUTED WITHOUT CONFIRMATION`. The `mcp:write` scope check still applies: disabling the prompt does not grant write access to callers that lack the scope.

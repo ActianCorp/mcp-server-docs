@@ -172,7 +172,7 @@ You can authorize from either the application's APIs tab or the API's Applicatio
 
 **Option A - Authorize from Application:**
 
-1. Navigate to **Applications** > **Applications** > **your app** > **APIs** tab. For example, `Actian MCP Server App`.
+1. Navigate to **Applications** > **Applications** > **your app** > **API Access** tab. For example, `Actian MCP Server App`.
 2. Select your API from the list. For example, `mcp_server` with the identifier `https://<mcp-server-host>:8000/mcp`.
 3. On the **User-Delegated Access** tab, select `mcp:write` from the permission checklist (or **Select: All**), then select **Save**.
 4. Switch to the **Client Access** tab, select `mcp:write` from its own permission checklist the same way, then select **Save**.
@@ -191,6 +191,17 @@ After saving, the application row on the **Application Access** tab shows a gree
 
 !!! note "This is not the same as granting the scope to a user"
     Authorizing the application here means it is *allowed to request* `mcp:write`. It does not mean that a user's token carries it. With **Enable RBAC** on (enabled in [Step 1](#step-1-create-an-auth0-api)), a user's token includes `mcp:write` only if the user holds it through a role. You assign roles per user in [Step 4.3](#step-43-grant-the-write-scope-read-write-deployments-only). Both steps are required for read-write deployments.
+
+
+## Turn Off Self-Registration {#turn-off-self-registration}
+
+Do this step for all deployments, also when you do not use user impersonation. While sign-ups are allowed, anyone who reaches the Auth0 login page can create an account with any email address and get a token for this server. With user impersonation, the email address can also select an existing database user. See [User Impersonation](index.md#user-impersonation).
+
+1. Navigate to **Authentication** > **Database** and select the connection that the application uses, for example, `Username-Password-Authentication`.
+2. Turn on **Disable Sign Ups**.
+3. Navigate to **Applications** > **Applications** > **your app** > **Connections** tab. Turn off every social or enterprise connection, such as Google, that lets people outside the organization sign in.
+
+Create accounts yourself, as an administrator.
 
 
 ## Step 4: Create Auth0 Users (If Using User Impersonation)
@@ -412,7 +423,7 @@ You can also assign roles from the user's side: **User Management** > **Users** 
 
 Roles apply to users. An application that calls the server with its own token, using the client credentials grant, receives only the permissions selected for it on the **Client Access** tab:
 
-1. Open the application and API pair, as in [Step 3: Authorize Application for API](#step-3-authorize-the-application-for-the-api). Navigate to **Applications** > **Applications** > **the calling application** > **APIs** tab and select your API, or navigate to **Applications** > **APIs** > **your API** > **Application Access** tab and select the calling application.
+1. Open the application and API pair, as in [Step 3: Authorize Application for API](#step-3-authorize-the-application-for-the-api). Navigate to **Applications** > **Applications** > **the calling application** > **API Access** tab and select **Edit** on your API's row, or navigate to **Applications** > **APIs** > **your API** > **Application Access** tab and select **Edit** on the calling application's row.
 2. On the **Client Access** tab, select the per-target permissions, then select **Save**.
 
 !!! warning "Client Access and User-Delegated Access look identical"
