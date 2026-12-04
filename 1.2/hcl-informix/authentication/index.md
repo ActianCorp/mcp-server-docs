@@ -186,7 +186,7 @@ docker run -p 8000:8000 \
   -v /path/to/server.crt:/app/server.crt:ro \
   -v /path/to/server.key:/app/server.key:ro \
   -v /path/to/conf.json:/app/conf.json:ro \
-  actian/informix-mcp-server:1.1.0
+  actian/informix-mcp-server:1.2.0
 ```
 
 Reference the container paths in `conf.json`:

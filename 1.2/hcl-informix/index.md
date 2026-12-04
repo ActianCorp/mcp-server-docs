@@ -123,7 +123,7 @@ With the `conf.json` file ready, run the following Docker command to start the c
       -v $(pwd)/conf_temp.json:/app/conf.json:ro,Z \
       -p 8000:8000 \
       --name=ifx-mcp \
-      actian/informix-mcp-server:1.1.0
+      actian/informix-mcp-server:1.2.0
     ```
 
 !!! note 
