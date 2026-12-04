@@ -155,7 +155,7 @@ if not has_scope("mcp:write"):
     return {"success": False, "error": "write operations require the 'mcp:write' scope"}
 ```
 
-`has_scope()` and `get_current_scopes()` return values only in read-write mode with OAuth enabled. Without OAuth every scope reads as absent, so this check refuses every write on a server that has no `oauth` block. For an extension written for an OAuth deployment that is the right default. If the same extension must also run on a server without OAuth, put a switch in its `config` block, for example `"require_write_scope": false`, and skip the check when the switch is off. Grant `mcp:write` to the users allowed to write, as described for [Auth0](../authentication/auth0.md) and [Keycloak](../authentication/keycloak.md).
+`has_scope()` and `get_current_scopes()` return values only in read-write mode with OAuth enabled. Without OAuth every scope reads as absent, so this check refuses every write on a server that has no `oauth` block. For an extension written for an OAuth deployment that is the right default. If the same extension must also run on a server without OAuth, put a switch in its `config` block, for example, `"require_write_scope": false`, and skip the check when the switch is off. Grant `mcp:write` to the users allowed to write, as described for [Auth0](../authentication/auth0.md) and [Keycloak](../authentication/keycloak.md).
 
 ### Execution Identity
 

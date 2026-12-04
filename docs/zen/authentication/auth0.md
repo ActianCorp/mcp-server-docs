@@ -187,16 +187,16 @@ After saving, the application row on the **Application Access** tab shows a gree
     The browser login runs the Authorization Code flow, which issues tokens on behalf of the signed-in user. That needs **User-Delegated Access**. Without it, Auth0 does not issue user tokens during that flow.
 
 !!! note "This is not the same as granting the scope to a user"
-    Authorizing the application here means it is *allowed to request* `mcp:write` — not that any particular user's token will carry it. With **Enable RBAC** on (required in [Step 1.1](#step-11-add-the-write-scope-read-write-deployments-only)), whether a specific user's token actually includes `mcp:write` depends on that user holding it through a role, which is a separate, per-user assignment in [Step 4.1](#step-43-grant-the-write-scope-read-write-deployments-only). Both steps are required for read-write deployments.
+    Authorizing the application here means it is *allowed to request* `mcp:write`, not that any particular user's token will carry it. With **Enable RBAC** on (required in [Step 1.1](#step-11-add-the-write-scope-read-write-deployments-only)), whether a specific user's token actually includes `mcp:write` depends on that user holding it through a role, which is a separate, per-user assignment in [Step 4.1](#step-43-grant-the-write-scope-read-write-deployments-only). Both steps are required for read-write deployments.
 
 
 ## Turn Off Self-Registration {#turn-off-self-registration}
 
 Do this step for all deployments. While sign-ups are allowed, anyone who reaches the Auth0 login page can create an account with any email address and get a token for this server.
 
-1. Navigate to **Authentication** > **Database** and select the connection your application uses, for example `Username-Password-Authentication`.
+1. Navigate to **Authentication** > **Database** and select the connection that the application uses, for example, `Username-Password-Authentication`.
 2. Turn on **Disable Sign Ups**.
-3. Navigate to **Applications** > **Applications** > **your app** > **Connections** tab. Turn off every social or enterprise connection, such as Google, that lets people outside your organization sign in.
+3. Navigate to **Applications** > **Applications** > **your app** > **Connections** tab. Turn off every social or enterprise connection, such as Google, that lets people outside the organization sign in.
 
 Create accounts yourself, as an administrator.
 
@@ -285,7 +285,7 @@ After starting the MCP server container with OAuth configured:
 2. You should be **redirected to the Auth0 login page**.
 3. Log in with an Auth0 user from [Step 4](#step-4-create-auth0-users).
 4. After logging in, Auth0 redirects you back to the MCP server with a valid token.
-5. Call a tool, for example `list_tables`. A result means the server accepted the token. The server log shows one `call_log` line for the call; its `user` field is empty for an Auth0 login, see [Step 4](#step-4-create-auth0-users).
+5. Call a tool, for example, `list_tables`. A result means the server accepted the token. The server log shows one `call_log` line for the call; its `user` field is empty for an Auth0 login. See [Step 4](#step-4-create-auth0-users).
 
 
 ## Troubleshooting

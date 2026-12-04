@@ -194,9 +194,9 @@ After saving, the application row on the **Application Access** tab shows a gree
 
 Do this step for all deployments. While sign-ups are allowed, anyone who reaches the Auth0 login page can create an account with any email address and get a token for this server.
 
-1. Navigate to **Authentication** > **Database** and select the connection your application uses, for example `Username-Password-Authentication`.
+1. Navigate to **Authentication** > **Database** and select the connection that the application uses, for example, `Username-Password-Authentication`.
 2. Turn on **Disable Sign Ups**.
-3. Navigate to **Applications** > **Applications** > **your app** > **Connections** tab. Turn off every social or enterprise connection, such as Google, that lets people outside your organization sign in.
+3. Navigate to **Applications** > **Applications** > **your app** > **Connections** tab. Turn off every social or enterprise connection, such as Google, that lets people outside the organization sign in.
 
 Create accounts yourself, as an administrator.
 

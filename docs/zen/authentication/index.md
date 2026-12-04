@@ -1,6 +1,6 @@
 ---
 title: Authentication
-description: Enable OAuth 2.0 / OIDC authentication for the Actian MCP Server — configuration reference, TLS setup, and security best practices.
+description: Enable OAuth 2.0 / OIDC authentication for the Actian MCP Server: configuration reference, TLS setup, and security best practices.
 ---
 
 # Configuring OAuth 2.0 and OIDC Authentication
